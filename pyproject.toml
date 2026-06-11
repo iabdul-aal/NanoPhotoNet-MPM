@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanophotonet-mpm"
+version = "1.0.0"
+description = "Physics-informed neural network for inverse design of modal phase-matched SPDC in NbOCl2 ridge waveguides"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Islam I. Abdulaal" },
+    { name = "Omar A. M. Abdelraouf" },
+]
+keywords = [
+    "biphoton generation",
+    "entangled photon pairs",
+    "integrated quantum light sources",
+    "quantum photonics",
+    "nonlinear nanophotonics",
+    "spontaneous parametric down-conversion",
+    "SPDC",
+    "modal phase matching",
+    "physics-informed neural networks",
+    "inverse design",
+    "NbOCl2",
+    "van der Waals photonics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.1",
+    "scipy>=1.10",
+    "wandb>=0.15",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+materials = [
+    "mp-api>=0.46",
+]
+
+[project.urls]
+Homepage = "https://github.com/iabdul-aal/NanoPhotoNet-MPM"
+Repository = "https://github.com/iabdul-aal/NanoPhotoNet-MPM"
+Issues = "https://github.com/iabdul-aal/NanoPhotoNet-MPM/issues"
+DOI = "https://doi.org/10.5281/zenodo.18653064"
+
+[tool.setuptools]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "training*",
+]
+exclude = [
+    "data*",
+    "manuscript*",
+    "validation*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["training", "validation"]
+
+[tool.ruff.lint.per-file-ignores]
+"training/*.py" = ["E402"]
+"validation/*.py" = ["E402"]
+"tests/*.py" = ["E402"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

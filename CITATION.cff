@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use NanoPhotoNet-MPM, please cite the archived software release."
+title: "NanoPhotoNet-MPM: Physics-Informed Neural Surrogate Code"
+type: software
+authors:
+  - family-names: Abdulaal
+    given-names: Islam I.
+  - family-names: Abdelraouf
+    given-names: Omar A. M.
+version: "1.0.0"
+doi: 10.5281/zenodo.18653064
+repository-code: "https://github.com/iabdul-aal/NanoPhotoNet-MPM"
+url: "https://doi.org/10.5281/zenodo.18653064"
+license: "CC-BY-NC-4.0"
+abstract: >-
+  Physics-informed inverse design of modal phase-matched spontaneous parametric
+  down-conversion in NbOCl2 ridge waveguides with swept ridge width and height.
