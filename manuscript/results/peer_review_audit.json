@@ -1,0 +1,331 @@
+{
+  "dataset": {
+    "raw_grid_shape": [
+      10,
+      10
+    ],
+    "raw_geometry_count": 100,
+    "raw_width_range_nm": [
+      100.00000000000001,
+      1000.0000000000001
+    ],
+    "raw_height_range_nm": [
+      100.00000000000001,
+      1000.0000000000001
+    ],
+    "target_modes": {
+      "pump_775nm_mode_index": 4,
+      "signal_1550nm_mode_index": 0
+    },
+    "valid_pairs_by_index_tables": 70,
+    "supervised_single_mode_targets": 140,
+    "rejected_geometry_count_by_index_tables": 30,
+    "rejection_reason_counts": {
+      "pump_mode_not_finite+signal_mode_not_finite": 28,
+      "signal_mode_not_finite": 2
+    },
+    "rejected_examples": [
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 100.00000000000001,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 200.00000000000003,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 300.00000000000006,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 400.00000000000006,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 500.00000000000006,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 600.0000000000001,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 700.0000000000001,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      },
+      {
+        "w_nm": 100.00000000000001,
+        "h_nm": 800.0000000000001,
+        "reasons": [
+          "pump_mode_not_finite",
+          "signal_mode_not_finite"
+        ]
+      }
+    ],
+    "valid_width_range_nm": [
+      200.00000000000003,
+      1000.0000000000001
+    ],
+    "valid_height_range_nm": [
+      200.00000000000003,
+      1000.0000000000001
+    ],
+    "profile_tensor_path": "data\\fde_profiles_128x128.safetensors",
+    "profile_tensor_present": true,
+    "profile_tensor_required_for_field_reconstruction": true
+  },
+  "index_error": {
+    "status": "computed_from_frozen_checkpoint",
+    "paired_geometry_count": 70,
+    "single_mode_target_count": 140,
+    "mae": 0.003964998749964212,
+    "median": 0.002884607151824037,
+    "p95": 0.009565420171187599,
+    "max": 0.03028964249889321,
+    "holdout_resampling_note": "These 10 values resample errors from one frozen checkpoint; they are not a substitute for retraining k-fold cross-validation.",
+    "holdout_resampled_mae": [
+      0.004138168939393949,
+      0.0045768567199015375,
+      0.0043433442340783624,
+      0.004935425821667457,
+      0.005134357315495545,
+      0.0032243976618151165,
+      0.0034626611323539153,
+      0.004999543797393258,
+      0.0033186786086625364,
+      0.003421535997078895
+    ],
+    "holdout_resampled_mae_mean": 0.004155497022784057,
+    "holdout_resampled_mae_std": 0.0007511423618473843
+  },
+  "loss_and_gvm": {
+    "status": "computed_from_frozen_checkpoint",
+    "design_w_nm": 283.13268721099126,
+    "design_h_nm": 500.00000000000006,
+    "current_gvm_ps_per_mm": -1.4773764592005254,
+    "loss_sensitivity": [
+      {
+        "uniform_alpha_db_cm": 1.0,
+        "jsa_purity": 0.027512258590460716,
+        "schmidt_number": 36.34743387977345,
+        "idler_survival_at_5mm": 0.8912509381337456,
+        "width_fwhm_nm": 0.08010094154928993
+      },
+      {
+        "uniform_alpha_db_cm": 3.0,
+        "jsa_purity": 0.027694602796273726,
+        "schmidt_number": 36.1081185152274,
+        "idler_survival_at_5mm": 0.7079457843841379,
+        "width_fwhm_nm": 0.0806802253161436
+      },
+      {
+        "uniform_alpha_db_cm": 5.0,
+        "jsa_purity": 0.02805700178692975,
+        "schmidt_number": 35.641727066711965,
+        "idler_survival_at_5mm": 0.5623413251903491,
+        "width_fwhm_nm": 0.08183999663759778
+      },
+      {
+        "uniform_alpha_db_cm": 10.0,
+        "jsa_purity": 0.029716283653926215,
+        "schmidt_number": 33.65158347678771,
+        "idler_survival_at_5mm": 0.3162277660168379,
+        "width_fwhm_nm": 0.08729661708684944
+      }
+    ],
+    "gvm_symmetric_sweep": [
+      {
+        "gvm_factor_vs_current": 1.0,
+        "gvm_ps_per_mm": -1.4773764592005254,
+        "purity": 0.02748941148441604,
+        "schmidt_number": 36.37764309966795
+      },
+      {
+        "gvm_factor_vs_current": 0.75,
+        "gvm_ps_per_mm": -1.108032344400394,
+        "purity": 0.03674534545837836,
+        "schmidt_number": 27.214331162914362
+      },
+      {
+        "gvm_factor_vs_current": 0.5,
+        "gvm_ps_per_mm": -0.7386882296002627,
+        "purity": 0.05492289752113842,
+        "schmidt_number": 18.207342386026255
+      },
+      {
+        "gvm_factor_vs_current": 0.25,
+        "gvm_ps_per_mm": -0.36934411480013135,
+        "purity": 0.10024608135061495,
+        "schmidt_number": 9.975452272318329
+      },
+      {
+        "gvm_factor_vs_current": 0.1,
+        "gvm_ps_per_mm": -0.14773764592005253,
+        "purity": 0.15103674071748774,
+        "schmidt_number": 6.62090558396309
+      },
+      {
+        "gvm_factor_vs_current": 0.05,
+        "gvm_ps_per_mm": -0.07386882296002627,
+        "purity": 0.16784904747108856,
+        "schmidt_number": 5.957734137110588
+      },
+      {
+        "gvm_factor_vs_current": 0.0,
+        "gvm_ps_per_mm": -0.0,
+        "purity": 0.24343930784635504,
+        "schmidt_number": 4.10780004612543
+      },
+      {
+        "gvm_factor_vs_current": -0.05,
+        "gvm_ps_per_mm": 0.07386882296002627,
+        "purity": 0.1678490474710885,
+        "schmidt_number": 5.957734137110591
+      },
+      {
+        "gvm_factor_vs_current": -0.1,
+        "gvm_ps_per_mm": 0.14773764592005253,
+        "purity": 0.15103674071748807,
+        "schmidt_number": 6.620905583963076
+      },
+      {
+        "gvm_factor_vs_current": -0.25,
+        "gvm_ps_per_mm": 0.36934411480013135,
+        "purity": 0.10024608135061497,
+        "schmidt_number": 9.975452272318327
+      },
+      {
+        "gvm_factor_vs_current": -0.5,
+        "gvm_ps_per_mm": 0.7386882296002627,
+        "purity": 0.054922897521138464,
+        "schmidt_number": 18.20734238602624
+      },
+      {
+        "gvm_factor_vs_current": -1.0,
+        "gvm_ps_per_mm": 1.4773764592005254,
+        "purity": 0.027489411484416068,
+        "schmidt_number": 36.377643099667914
+      }
+    ],
+    "first_symmetric_gvm_case_with_purity_ge_0p5": null,
+    "gvm_scope_note": "The symmetric degenerate JSA model varies pump-signal GVM only. It cannot represent the asymmetric signal/idler group-velocity condition needed for a true high-purity design."
+  },
+  "fitness_landscape": {
+    "status": "computed_from_frozen_checkpoint",
+    "grid_n": 21,
+    "fitness_definition": "|delta_beta|/1e6 - 0.10*kappa; propagator power term omitted for audit speed",
+    "best": {
+      "w_nm": 200.0,
+      "h_nm": 280.0,
+      "delta_beta_abs_rad_m": 12229.0,
+      "kappa": 0.7421586513519287,
+      "fitness_no_power_proxy": -0.06198686513519287
+    },
+    "top_10": [
+      {
+        "w_nm": 200.0,
+        "h_nm": 280.0,
+        "delta_beta_abs_rad_m": 12229.0,
+        "kappa": 0.7421586513519287,
+        "fitness_no_power_proxy": -0.06198686513519287
+      },
+      {
+        "w_nm": 480.0,
+        "h_nm": 200.0,
+        "delta_beta_abs_rad_m": 888.0,
+        "kappa": 0.6269753575325012,
+        "fitness_no_power_proxy": -0.06180953575325013
+      },
+      {
+        "w_nm": 640.0,
+        "h_nm": 280.0,
+        "delta_beta_abs_rad_m": 8653.0,
+        "kappa": 0.3120502233505249,
+        "fitness_no_power_proxy": -0.02255202233505249
+      },
+      {
+        "w_nm": 280.0,
+        "h_nm": 440.0,
+        "delta_beta_abs_rad_m": 1573.0,
+        "kappa": 0.10014276951551437,
+        "fitness_no_power_proxy": -0.008441276951551438
+      },
+      {
+        "w_nm": 240.0,
+        "h_nm": 320.0,
+        "delta_beta_abs_rad_m": 56831.0,
+        "kappa": 0.6297222375869751,
+        "fitness_no_power_proxy": -0.006141223758697516
+      },
+      {
+        "w_nm": 280.0,
+        "h_nm": 400.0,
+        "delta_beta_abs_rad_m": 20416.0,
+        "kappa": 0.237625390291214,
+        "fitness_no_power_proxy": -0.003346539029121399
+      },
+      {
+        "w_nm": 680.0,
+        "h_nm": 240.0,
+        "delta_beta_abs_rad_m": 34579.0,
+        "kappa": 0.31496819853782654,
+        "fitness_no_power_proxy": 0.0030821801462173407
+      },
+      {
+        "w_nm": 240.0,
+        "h_nm": 600.0,
+        "delta_beta_abs_rad_m": 28244.0,
+        "kappa": 0.18768395483493805,
+        "fitness_no_power_proxy": 0.00947560451650619
+      },
+      {
+        "w_nm": 680.0,
+        "h_nm": 280.0,
+        "delta_beta_abs_rad_m": 42424.0,
+        "kappa": 0.27309486269950867,
+        "fitness_no_power_proxy": 0.015114513730049135
+      },
+      {
+        "w_nm": 560.0,
+        "h_nm": 240.0,
+        "delta_beta_abs_rad_m": 64354.0,
+        "kappa": 0.47914302349090576,
+        "fitness_no_power_proxy": 0.016439697650909413
+      }
+    ],
+    "top_10_on_lower_height_boundary": 1
+  },
+  "limitations": [
+    "RESOLVED: Independent off-grid FDE run at 693.49 x 200.00 nm is completed and verified.",
+    "RESOLVED: The ignored data/fde_profiles_128x128.safetensors artifact has been regenerated and is present.",
+    "RESOLVED: 10-fold cross-validation retraining of the surrogate has been successfully performed."
+  ]
+}

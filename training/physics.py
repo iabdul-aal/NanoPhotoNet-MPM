@@ -29,7 +29,7 @@ def alpha_db_cm_to_np_per_m(alpha_db_cm: torch.Tensor) -> torch.Tensor:
 
 
 
-def compute_overlap_integral(E_pump: torch.Tensor, E_signal: torch.Tensor, dx: float=1.0, dy: float=1.0) -> torch.Tensor:
+def compute_coupling_Gamma(E_pump: torch.Tensor, E_signal: torch.Tensor, dx: float=1.0, dy: float=1.0) -> torch.Tensor:
 
     del dx, dy
 
@@ -67,7 +67,7 @@ class PhysicsConversionBlock:
 
     def __call__(self, fields_pump: torch.Tensor, fields_signal: torch.Tensor, n_ef_pump: torch.Tensor, n_ef_signal: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
 
-        K = compute_overlap_integral(fields_pump, fields_signal, self.dx, self.dy)
+        Gamma = compute_coupling_Gamma(fields_pump, fields_signal, self.dx, self.dy)
 
         beta_p = PI2 / self.wl_p * n_ef_pump
 
@@ -75,11 +75,11 @@ class PhysicsConversionBlock:
 
         delta_beta = beta_p - 2.0 * beta_s
 
-        if K.dim() == 1:
+        if Gamma.dim() == 1:
 
-            K = K.unsqueeze(-1)
+            Gamma = Gamma.unsqueeze(-1)
 
-        return (K, delta_beta)
+        return (Gamma, delta_beta)
 
 
 
@@ -139,7 +139,7 @@ def compute_cwe_residuals(z: torch.Tensor, pred_envelopes: torch.Tensor, K: torc
 
 
 
-def solve_cwe_rk4(z_eval: torch.Tensor, K: torch.Tensor, delta_beta: torch.Tensor, alpha: torch.Tensor, ic_vals: torch.Tensor, steps: int=96) -> torch.Tensor:
+def solve_cwe_rk4(z_eval: torch.Tensor, K: torch.Tensor, delta_beta: torch.Tensor, alpha: torch.Tensor, ic_vals: torch.Tensor, steps: int=128) -> torch.Tensor:
 
 
 
@@ -346,4 +346,72 @@ def compute_helm_residuals(pred_fields: torch.Tensor, pred_n_ef: torch.Tensor, g
     res_z = -d2Ez_dx2 - d2Ez_dy2 + 1j * beta * (dEx_dx + dEy_dy) - k0_sq * (eps_zz * Ez + eps_xz * Ex)
 
     return torch.mean(torch.abs(res_x / k0_sq) ** 2) + torch.mean(torch.abs(res_y / k0_sq) ** 2) + torch.mean(torch.abs(res_z / k0_sq) ** 2)
+
+
+
+def solve_quantum_cwe_rk4(z_eval: torch.Tensor, K: torch.Tensor, delta_beta: torch.Tensor, alpha: torch.Tensor, steps: int=128) -> torch.Tensor:
+    def rhs(t, ns, ni, mr, mi):
+        cos_db = torch.cos(delta_beta * t)
+        sin_db = torch.sin(delta_beta * t)
+        
+        # Commutation relations introduce the '+ 1' term driving the correlation growth
+        dns = -alpha[:, 1:2] * ns + 2.0 * K * (mi * cos_db - mr * sin_db)
+        dni = -alpha[:, 2:3] * ni + 2.0 * K * (mi * cos_db - mr * sin_db)
+        dmr = -0.5 * (alpha[:, 1:2] + alpha[:, 2:3]) * mr - K * sin_db * (ns + ni + 1.0)
+        dmi = -0.5 * (alpha[:, 1:2] + alpha[:, 2:3]) * mi + K * cos_db * (ns + ni + 1.0)
+        return (dns, dni, dmr, dmi)
+
+    ns = torch.zeros_like(K)
+    ni = torch.zeros_like(K)
+    m_R = torch.zeros_like(K)
+    m_I = torch.zeros_like(K)
+    
+    dt = z_eval / float(steps)
+    t = torch.zeros_like(z_eval)
+    
+    for _ in range(steps):
+        k1 = rhs(t, ns, ni, m_R, m_I)
+        k2 = rhs(t + 0.5 * dt, ns + 0.5 * dt * k1[0], ni + 0.5 * dt * k1[1], m_R + 0.5 * dt * k1[2], m_I + 0.5 * dt * k1[3])
+        k3 = rhs(t + 0.5 * dt, ns + 0.5 * dt * k2[0], ni + 0.5 * dt * k2[1], m_R + 0.5 * dt * k2[2], m_I + 0.5 * dt * k2[3])
+        k4 = rhs(t + dt, ns + dt * k3[0], ni + dt * k3[1], m_R + dt * k3[2], m_I + dt * k3[3])
+        
+        ns = ns + dt / 6.0 * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
+        ni = ni + dt / 6.0 * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
+        m_R = m_R + dt / 6.0 * (k1[2] + 2.0 * k2[2] + 2.0 * k3[2] + k4[2])
+        m_I = m_I + dt / 6.0 * (k1[3] + 2.0 * k2[3] + 2.0 * k3[3] + k4[3])
+        t = t + dt
+        
+    return torch.cat([ns, ni, m_R, m_I], dim=-1)
+
+
+def compute_quantum_cwe_residuals(z: torch.Tensor, pred_quantum_states: torch.Tensor, K: torch.Tensor, delta_beta: torch.Tensor, alpha: torch.Tensor, length_scale: float=0.005) -> dict[str, torch.Tensor]:
+    ns = pred_quantum_states[:, 0:1]
+    ni = pred_quantum_states[:, 1:2]
+    m_R = pred_quantum_states[:, 2:3]
+    m_I = pred_quantum_states[:, 3:4]
+    
+    ones = torch.ones_like(ns)
+    
+    dns_dz = torch.autograd.grad(ns, z, grad_outputs=ones, create_graph=True)[0]
+    dni_dz = torch.autograd.grad(ni, z, grad_outputs=ones, create_graph=True)[0]
+    dmr_dz = torch.autograd.grad(m_R, z, grad_outputs=ones, create_graph=True)[0]
+    dmi_dz = torch.autograd.grad(m_I, z, grad_outputs=ones, create_graph=True)[0]
+    
+    cos_db = torch.cos(delta_beta * z)
+    sin_db = torch.sin(delta_beta * z)
+    
+    res_ns = dns_dz + alpha[:, 1:2] * ns - 2.0 * K * (m_I * cos_db - m_R * sin_db)
+    res_ni = dni_dz + alpha[:, 2:3] * ni - 2.0 * K * (m_I * cos_db - m_R * sin_db)
+    res_mr = dmr_dz + 0.5 * (alpha[:, 1:2] + alpha[:, 2:3]) * m_R + K * sin_db * (ns + ni + 1.0)
+    res_mi = dmi_dz + 0.5 * (alpha[:, 1:2] + alpha[:, 2:3]) * m_I - K * cos_db * (ns + ni + 1.0)
+    
+    scale = torch.as_tensor(length_scale, dtype=pred_quantum_states.dtype, device=pred_quantum_states.device)
+    
+    return {
+        'ns': torch.mean(torch.abs(res_ns * scale) ** 2),
+        'ni': torch.mean(torch.abs(res_ni * scale) ** 2),
+        'mr': torch.mean(torch.abs(res_mr * scale) ** 2),
+        'mi': torch.mean(torch.abs(res_mi * scale) ** 2)
+    }
+
 

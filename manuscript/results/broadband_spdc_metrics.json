@@ -1,0 +1,13 @@
+{
+  "uniform": {
+    "fwhm_thz": 0.2402402402402422,
+    "integrated_yield": 5.995905314672513e-06,
+    "peak_intensity": 2.0910680347415525e-05
+  },
+  "taper": {
+    "fwhm_thz": 2.082082082082078,
+    "integrated_yield": 5.999374975601619e-06,
+    "peak_intensity": 3.3955705814538954e-06,
+    "yield_ratio_to_uniform": 1.000578671734628
+  }
+}

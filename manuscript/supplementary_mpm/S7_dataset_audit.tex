@@ -1,0 +1,58 @@
+\subsection{Waveguide Modal Dataset Generation and FDE Mesh Specifications}
+\label{supp:dataset_audit}
+
+The training data are generated using a high-fidelity finite-difference eigenmode
+(FDE) solver in a cross-sectional plane. The audited waveguide geometry sweep ranges
+from $w \in [100, 1000]\,\mathrm{nm}$ and
+$h \in [100, 1000]\,\mathrm{nm}$. The solver attempts the first six modes at
+775\,nm and 1550\,nm for each geometry and exports complex effective indices, group
+indices, and vector field profiles.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{FDE solver mesh discretization parameters used for source simulations.}}
+\label{tab:supp_mesh_specs}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\linewidth}{L{5.0cm} L{3.5cm} X}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Simulation Sub-domain} & \textbf{Mesh Size ($\Delta x \times \Delta y$)} & \textbf{Discretization Scheme} \\
+\midrule
+\ce{NbOCl2} Core Region & $2\nm \times 2\nm$ & Uniform Cartesian mesh \\
+\rowcolor{gray!5}
+Core--Substrate Interface ($50\nm$ band) & $0.5\nm \times 0.5\nm$ & Non-uniform graded mesh \\
+Core--Air Interface ($50\nm$ band) & $0.5\nm \times 0.5\nm$ & Non-uniform graded mesh \\
+\rowcolor{gray!5}
+Thermal \ce{SiO2} Substrate ($2000\nm$) & $10\nm \times 10\nm$ & Uniform Cartesian mesh \\
+Cladding Region (Air) & $20\nm \times 20\nm$ & Graded logarithmic mesh \\
+\rowcolor{gray!5}
+Perfectly Matched Layers (PML) & $5\nm \times 5\nm$ & 8-layer stretched coordinate PML \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The transverse mode profiles used for learning are exported on a uniform
+$128\times128$ grid over a $6\,\si{\micro\metre}\times4\,\si{\micro\metre}$ window.
+This corresponds to approximately $47\,\text{nm}\times31\,\text{nm}$ per pixel. The
+reported field metrics therefore validate the surrogate against the exported FDE
+profiles, not against unresolved sub-pixel interface discontinuities.
+
+\subsection{Data Quality Control and Filtering Thresholds}
+
+The dataset is processed through a deterministic quality-control protocol before
+surrogate training:
+\begin{enumerate}[leftmargin=*]
+  \item The exported field profile and effective index for each candidate target must
+  contain only finite values.
+  \item The selected field profile must have nonzero norm after export.
+  \item A geometry is admitted to the paired Stage~2 set only when both the 775\,nm
+  mode-5 pump target and the 1550\,nm mode-1 signal/idler target pass the checks.
+\end{enumerate}
+
+Of the 753 raw profile files available across 100 geometries, this strict audit
+retains 70 paired pump--signal geometries, or 140 supervised single-mode samples. The
+same audited pairs are used to compute $K$, $\Delta\beta$, and the longitudinal
+training trajectories, preventing the propagator from learning from mismatched pump
+and signal cross-sections.

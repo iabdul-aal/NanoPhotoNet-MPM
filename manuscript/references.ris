@@ -1,0 +1,1079 @@
+TY  - CONF
+LB  - Jin2022PINNeigenvalue
+TI  - Physics-Informed Neural Networks for Quantum Eigenvalue Problems
+AU  - Jin, Henry
+AU  - Mattheakis, Marios
+AU  - Protopapas, Pavlos
+T2  - Proc. IEEE IJCNN
+PY  - 2022
+DO  - 10.1109/IJCNN55064.2022.9892421
+ER  - 
+
+TY  - JOUR
+LB  - Khan2024PINN
+TI  - A Physics-Informed Neural Network-Based Waveguide Eigenanalysis
+AU  - Khan, Md Rayhan
+AU  - Zekios, Constantinos L.
+AU  - Bhardwaj, Shubhendu
+AU  - Georgakopoulos, Stavros V.
+T2  - IEEE Access
+PY  - 2024
+VL  - 12
+SP  - 120777
+EP  - 120787
+DO  - 10.1109/ACCESS.2024.3452160
+ER  - 
+
+TY  - JOUR
+LB  - WangNTK2022
+TI  - When and why PINNs fail to train: A neural tangent kernel perspective
+AU  - Wang, Sifan
+AU  - Teng, Yujun
+AU  - Perdikaris, Paris
+T2  - J. Comput. Phys.
+PY  - 2022
+VL  - 449
+SP  - 110768
+DO  - 10.1016/j.jcp.2021.110768
+ER  - 
+
+TY  - JOUR
+LB  - Cao2025illcond
+TI  - An analysis and solution of ill-conditioning in physics-informed neural networks
+AU  - Cao, Wenbo
+AU  - Zhang, Weiwei
+T2  - Journal of Computational Physics
+PY  - 2025
+VL  - 520
+SP  - 113494
+DO  - 10.1016/j.jcp.2024.113494
+ER  - 
+
+TY  - JOUR
+LB  - Cuomo2022PINN
+TI  - Scientific Machine Learning Through Physics-Informed Neural Networks: Where We Are and What's Next
+AU  - Cuomo, Salvatore
+AU  - Di Cola, Vincenzo Schiano
+AU  - Giampaolo, Fabio
+AU  - Rozza, Gianluigi
+AU  - Raissi, Maizar
+AU  - Piccialli, Francesco
+T2  - Journal of Scientific Computing
+PY  - 2022
+VL  - 92
+IS  - 3
+SP  - 88
+DO  - 10.1007/s10915-022-01939-z
+ER  - 
+
+TY  - JOUR
+LB  - Wu2023adaptive
+TI  - A comprehensive study of non-adaptive and residual-based adaptive sampling
+for physics-informed neural networks
+AU  - Wu, Chen-Chun
+AU  - Zhu, Min
+AU  - Tan, Qin
+AU  - Kartha, Yeonjong
+AU  - Lu, Lu
+T2  - Comput. Methods Appl. Mech. Eng.
+PY  - 2023
+VL  - 403
+SP  - 115671
+DO  - 10.1016/j.cma.2022.115671
+ER  - 
+
+TY  - JOUR
+LB  - Lu2021DeepONet
+TI  - Learning nonlinear operators via DeepONet based on the universal
+             approximation theorem of operators
+AU  - Lu Lu
+AU  - Pengzhan Jin
+AU  - Guofei Pang
+AU  - Zhongqiang Zhang
+AU  - George Em Karniadakis
+T2  - Nature Machine Intelligence
+PY  - 2021
+VL  - 3
+SP  - 218
+EP  - 229
+ER  - 
+
+TY  - CONF
+LB  - Krishnapriyan2021
+TI  - Characterizing possible failure modes in physics-informed
+               neural networks
+AU  - Aditi S. Krishnapriyan
+AU  - Amir Gholami
+AU  - Shandian Zhe
+AU  - Robert M. Kirby
+AU  - Michael W. Mahoney
+T2  - Advances in Neural Information Processing Systems (NeurIPS)
+PY  - 2021
+ER  - 
+
+TY  - CONF
+LB  - Shacham2024
+TI  - Fast Simulation of Spontaneous Parametric Down-Conversion via Neural Operators
+AU  - Shacham, Dor Hay
+AU  - Maor, Nativ
+AU  - Halperin, Ben
+AU  - Rozenberg, Eyal
+AU  - Bronstein, Alex M.
+AU  - Freedman, Daniel
+T2  - Quantum 2.0
+PY  - 2024
+SP  - QW3A.20
+DO  - 10.1364/QUANTUM.2024.QW3A.20
+ER  - 
+
+TY  - JOUR
+LB  - Goswami2022PINO
+TI  - Physics-Informed Deep Neural Operator Networks
+AU  - Somdatta Goswami
+AU  - Ameya D. Jagtap
+AU  - Hessam Babaee
+AU  - Bryan T. Susi
+AU  - George Em Karniadakis
+T2  - arXiv preprint arXiv:2207.05748
+PY  - 2022
+ER  - 
+
+TY  - JOUR
+LB  - Jiang2022PINN
+TI  - Physics-Informed Neural Network for Nonlinear Dynamics in
+             Fiber Optics
+AU  - Xiaotian Jiang
+AU  - Danshi Wang
+AU  - Qirui Fan
+AU  - Min Zhang
+AU  - Chao Lu
+AU  - Alan Pak Tao Lau
+T2  - Laser & Photonics Reviews
+PY  - 2022
+VL  - 16
+SP  - 2100483
+ER  - 
+
+TY  - JOUR
+LB  - Qi2024PIDON
+TI  - Physics-Informed Deep Operator Network for 3-D Time-Domain Electromagnetic Modeling
+AU  - Qi, Shutong
+AU  - Sarris, Costas D.
+T2  - IEEE Transactions on Microwave Theory and Techniques
+PY  - 2024
+VL  - 72
+IS  - 12
+SP  - 5204
+EP  - 5216
+DO  - 10.1109/TMTT.2024.3521389
+ER  - 
+
+TY  - JOUR
+LB  - RoyShi2026phiDeepONet
+TI  - $phi$-DeepONet: A Discontinuity Capturing Neural Operator
+AU  - Sumanta Roy
+AU  - others
+T2  - arXiv preprint
+PY  - 2026
+ER  - 
+
+TY  - JOUR
+LB  - AbdulaalPINN2026
+TI  - Physics-Informed Neural Networks for Multi-Physics Systems:
+               Forward Modelling, Inverse Design, and Equation Discovery
+AU  - Labeb, Amir H. M.
+AU  - Sallam, Basmala
+AU  - Elsayed,
+               Abdelrahman W.
+AU  - Abdulaal, Islam I.
+AU  - Kamal, Amany M.
+AU  - Abdelraouf, Omar A. M.
+T2  - arXiv preprint
+PY  - 2026
+ER  - 
+
+TY  - JOUR
+LB  - AbdelraoufPhysicsGuidedAI2025
+TI  - From Maxwell's Equations to Artificial Intelligence:
+               The Evolution of Physics-Guided AI in Nanophotonics
+               and Electromagnetics
+AU  - Abdelraouf, Omar A. M.
+AU  - Ahmed, Abdulrahman M. A.
+AU  - Eldele, Emadeldeen
+AU  - Omar, Ahmed A.
+T2  - Optics and Laser Technology
+PY  - 2025
+VL  - 192
+SP  - 113828
+DO  - 10.1016/j.optlastec.2025.113828
+ER  - 
+
+TY  - JOUR
+LB  - NanoPhotoNet2025
+TI  - NanoPhotoNet: AI-Enhanced Design Tool for Reconfigurable
+               and High-Performance Multi-Layer Metasurfaces
+AU  - Abdelraouf, Omar A. M.
+AU  - Mousa, Ahmed
+AU  - Ragab, Mohamed
+T2  - Photonics and Nanostructures: Fundamentals and Applications
+PY  - 2025
+VL  - 64
+SP  - 101379
+DO  - 10.1016/j.photonics.2025.101379
+ER  - 
+
+TY  - JOUR
+LB  - NanoPhotoNetInverse2026
+TI  - NanoPhotoNet-Inverse: AI-Driven Inverse Design
+               of Dual-Resonance Multi-Layer Metasurface for Enhanced
+               Single Photon Emission
+AU  - Abdelraouf, Omar A. M.
+T2  - Optics Communications
+PY  - 2026
+VL  - 610
+SP  - 133152
+DO  - 10.1016/j.optcom.2026.133152
+ER  - 
+
+TY  - JOUR
+LB  - NanoPhotoNetNL2025
+TI  - NanoPhotoNet-NL: AI-Assisted Design of Nonlinear
+               Multilayer Metasurfaces for Broadband Tunable Deep
+               Ultraviolet Emission
+AU  - Abdelraouf, Omar A. M.
+T2  - Optics Communications
+PY  - 2025
+VL  - 596
+SP  - 132526
+DO  - 10.1016/j.optcom.2025.132526
+ER  - 
+
+TY  - JOUR
+LB  - AbdelraoufReconfigurable2025
+TI  - Electrically Tunable Photon-Pair Generation in
+               Nanostructured NbOCl$_2$ for Quantum Communications
+AU  - Abdelraouf, Omar A. M.
+T2  - Optics and Laser Technology
+PY  - 2025
+VL  - 192
+SP  - 113517
+DO  - 10.1016/j.optlastec.2025.113517
+ER  - 
+
+TY  - JOUR
+LB  - Guo2023
+TI  - Ultrathin quantum light source with van der Waals NbOCl$_2$ crystal
+AU  - Guo, Qiangbing
+AU  - Qi, Xiao-Zhuo
+AU  - Zhang, Lishu
+AU  - Gao, Meng
+AU  - Hu, Sanlue
+AU  - Zhou, Wenju
+AU  - Zang, Wenjie
+AU  - Zhao, Xiaoxu
+AU  - Wang, Junyong
+AU  - Yan, Bingmin
+AU  - Xu, Mingquan
+AU  - Wu, Yun-Kun
+AU  - Eda, Goki
+AU  - Xiao, Zewen
+AU  - Yang, Shengyuan A.
+AU  - Gou, Huiyang
+AU  - Feng, Yuan Ping
+AU  - Guo, Guang-Can
+AU  - Zhou, Wu
+AU  - Ren, Xi-Feng
+AU  - Qiu, Cheng-Wei
+AU  - Pennycook, Stephen J.
+AU  - Wee, Andrew T. S.
+T2  - Nature
+PY  - 2023
+VL  - 613
+SP  - 53
+EP  - 59
+DO  - 10.1038/s41586-022-05393-7
+ER  - 
+
+TY  - JOUR
+LB  - Guo2024
+TI  - Polarization Entanglement Enabled by Orthogonally Stacked van der Waals NbOCl$_2$ Crystals
+AU  - Guo, Qiangbing
+AU  - Wu, Yun
+AU  - Zhang, Di
+AU  - Zhang, Qiuhong
+AU  - Guo, Guoping
+AU  - Al`u, Andrea
+AU  - Ren, Xifeng
+AU  - Qiu, Cheng-Wei
+T2  - Nature Communications
+PY  - 2024
+VL  - 15
+SP  - 10461
+DO  - 10.1038/s41467-024-54876-w
+ER  - 
+
+TY  - JOUR
+LB  - Ye2023
+TI  - Manipulation of Nonlinear Optical Responses in Layered Ferroelectric Niobium Oxide Dihalides
+AU  - Ye, Liangting
+AU  - Zhou, Wenju
+AU  - Huang, Dajian
+AU  - Li, Yang
+AU  - Zhai, Xiaofang
+AU  - Zeng, Changgan
+AU  - Huang, Bing
+T2  - Nature Communications
+PY  - 2023
+VL  - 14
+SP  - 5911
+DO  - 10.1038/s41467-023-41383-7
+ER  - 
+
+TY  - JOUR
+LB  - Fu2023
+TI  - Manipulating Peierls Distortion in van der Waals NbOX$_2$ Maximizes Second-Harmonic Generation
+AU  - Fu
+T2  - Journal of the American Chemical Society
+PY  - 2023
+VL  - 145
+IS  - 30
+SP  - 16828
+EP  - 16834
+DO  - 10.1021/jacs.3c04971
+ER  - 
+
+TY  - JOUR
+LB  - Chu2024
+TI  - van der Waals NbOCl$_2$ Nanodisks for Enhanced Second-Harmonic Generation
+AU  - Chu, Lingrui
+AU  - Gao, Siying
+AU  - Li, Ziqi
+AU  - others
+T2  - Nano Letters
+PY  - 2024
+VL  - 24
+IS  - 48
+SP  - 15457
+EP  - 15463
+DO  - 10.1021/acs.nanolett.4c05114
+ER  - 
+
+TY  - JOUR
+LB  - Ding2024
+TI  - Exciton-Driven and Layer-Independent Linear and Nonlinear Optical Properties in NbOCl$_2$
+AU  - Ding, Yi-Min
+AU  - Yan, Luo
+AU  - Wu, Yu
+AU  - Zhou, Liujiang
+T2  - The Journal of Physical Chemistry Letters
+PY  - 2024
+VL  - 15
+IS  - 28
+SP  - 7191
+EP  - 7198
+DO  - 10.1021/acs.jpclett.4c01677
+ER  - 
+
+TY  - JOUR
+LB  - Lyu2025
+TI  - Boosting Classical and Quantum Nonlinear Processes in Ultrathin van der Waals Materials
+AU  - Lyu
+T2  - Nature Communications
+PY  - 2025
+VL  - 16
+SP  - 4987
+DO  - 10.1038/s41467-025-58449-3
+ER  - 
+
+TY  - JOUR
+LB  - Zhao2020
+TI  - High Quality Entangled Photon Pair Generation in Periodically
+               Poled Thin-Film Lithium Niobate Waveguides
+AU  - Zhao, Jie
+AU  - Ma, Chaoxuan
+AU  - R"using, Michael and
+               Mookherjea, Shayan
+T2  - Physical Review Letters
+PY  - 2020
+VL  - 124
+SP  - 163603
+DO  - 10.1103/PhysRevLett.124.163603
+ER  - 
+
+TY  - JOUR
+LB  - Dhyani2024
+TI  - Efficient photon-pair generation in layer-poled lithium niobate nanophotonic waveguides
+AU  - Dhyani, Veerendra
+AU  - Shi, Xiaodong
+AU  - Mohanraj, Sakthi Sanjeev
+AU  - Baiju, Angela Anna
+AU  - Wang, Sihao
+AU  - Sun, Jiapeng
+AU  - Zhou, Lin
+AU  - Paterova, Anna
+AU  - Leong, Victor
+AU  - Zhu, Di
+T2  - Light: Science & Applications
+PY  - 2024
+VL  - 13
+SP  - 282
+DO  - 10.1038/s41377-024-01645-5
+ER  - 
+
+TY  - JOUR
+LB  - Li2025
+TI  - Down-Converted Photon Pairs in a High-$Q$ Silicon Nitride
+               Microresonator
+AU  - Li, Bohan
+AU  - others
+T2  - Nature
+PY  - 2025
+VL  - 639
+SP  - 922
+EP  - 927
+DO  - 10.1038/s41586-025-08662-3
+ER  - 
+
+TY  - JOUR
+LB  - Steiner2021
+TI  - Ultrabright Entangled-Photon-Pair Generation from an
+               AlGaAs-on-Insulator Microring Resonator
+AU  - Steiner, T. J.
+AU  - Castro, J. E.
+AU  - Chang, L.
+AU  - Duan, Q.
+AU  - Bowers, J. E.
+AU  - Jahne, M.
+AU  - Kante, B.
+AU  - Cole,
+               G. D.
+T2  - PRX Quantum
+PY  - 2021
+VL  - 2
+SP  - 010337
+DO  - 10.1103/PRXQuantum.2.010337
+ER  - 
+
+TY  - JOUR
+LB  - Wilson2020
+TI  - Integrated Gallium Phosphide Nonlinear Photonics
+AU  - Wilson, D. J.
+AU  - others
+T2  - Nature Photonics
+PY  - 2020
+VL  - 14
+SP  - 57
+EP  - 62
+DO  - 10.1038/s41566-019-0537-9
+ER  - 
+
+TY  - JOUR
+LB  - Guo2016
+TI  - Second-Harmonic Generation in Aluminum Nitride Microrings
+               with 2500%/W Conversion Efficiency
+AU  - Guo, Xiang
+AU  - Zou, Chang-Ling
+AU  - Tang, Hong X.
+T2  - Optica
+PY  - 2016
+VL  - 3
+IS  - 10
+SP  - 1126
+EP  - 1131
+DO  - 10.1364/OPTICA.3.001126
+ER  - 
+
+TY  - JOUR
+LB  - Lu2019
+TI  - Chip-Integrated Visible-Telecom Entangled Photon Pair
+               Source for Quantum Communication
+AU  - Lu, Xiyuan
+AU  - Li, Qing
+AU  - Westly, Daron A. and
+               Moille, Gregory
+AU  - Singh, Anshuman
+AU  - Anant, Vikram and
+               Srinivasan, Kartik
+T2  - Nature Physics
+PY  - 2019
+VL  - 15
+SP  - 373
+EP  - 381
+DO  - 10.1038/s41567-019-0464-3
+ER  - 
+
+TY  - JOUR
+LB  - Javid2021
+TI  - Ultrabroadband Entangled Photons on a Nanophotonic Chip
+AU  - Javid, Usman A.
+AU  - Ling, Jingwei
+AU  - Staffa, Jeremie and
+               Li, Mo
+AU  - He, Yang
+AU  - Lin, Qiang
+T2  - Physical Review Letters
+PY  - 2021
+VL  - 127
+SP  - 183601
+DO  - 10.1103/PhysRevLett.127.183601
+ER  - 
+
+TY  - JOUR
+LB  - Kang2014
+TI  - Monolithic AlGaAs Second-Harmonic Nanodisk Arrays
+AU  - Kang, Donguk
+AU  - others
+T2  - Nano Letters
+PY  - 2014
+VL  - 14
+IS  - 7
+SP  - 3901
+EP  - 3905
+DO  - 10.1021/nl500658s
+ER  - 
+
+TY  - JOUR
+LB  - Faruque2018
+TI  - On-Chip Quantum Interference with Heralded Photons from
+               Two Independent Silicon Nanowire Waveguide Sources in
+               a Linear-Optical Circuit
+AU  - Faruque, Imran Imam
+AU  - others
+T2  - Optica
+PY  - 2018
+VL  - 5
+IS  - 11
+SP  - 1358
+EP  - 1361
+DO  - 10.1364/OPTICA.5.001358
+ER  - 
+
+TY  - JOUR
+LB  - Mao2020
+TI  - Controlled Synthesis of Stoichiometric and Nonstoichiometric
+               AlN for Photon-Pair Generation
+AU  - Mao, Qiongyao
+AU  - others
+T2  - ACS Photonics
+PY  - 2020
+VL  - 7
+IS  - 12
+SP  - 3371
+EP  - 3378
+DO  - 10.1021/acsphotonics.0c01221
+ER  - 
+
+TY  - JOUR
+LB  - So2020b
+TI  - Deep Learning Enabled Inverse Design in Nanophotonics
+AU  - So, Sunae
+AU  - Mun, Joohoon
+AU  - Park, Jaekyung
+AU  - Rho, Junsuk
+T2  - Nanophotonics
+PY  - 2020
+VL  - 9
+IS  - 5
+SP  - 1041
+EP  - 1057
+DO  - 10.1515/nanoph-2019-0474
+ER  - 
+
+TY  - JOUR
+LB  - Malkiel2018
+TI  - Plasmonic Nanostructure Design and Characterization via
+               Deep Learning
+AU  - Malkiel, Itzik
+AU  - Mrejen, Michael
+AU  - Nagler, Achiya and
+               Arieli, Uri
+AU  - Wolf, Lior
+AU  - Suchowski, Haim
+T2  - Light: Science and Applications
+PY  - 2018
+VL  - 7
+SP  - 60
+DO  - 10.1038/s41377-018-0060-7
+ER  - 
+
+TY  - JOUR
+LB  - Liu2018
+TI  - Generative Model for the Inverse Design of Metasurfaces
+AU  - Liu, Zhaocheng
+AU  - Zhu, Del
+AU  - Rodrigues, Sean Patrick and
+               Lee, Kyu-Tae
+AU  - Cai, Wenshan
+T2  - Nano Letters
+PY  - 2018
+VL  - 18
+IS  - 10
+SP  - 6570
+EP  - 6576
+DO  - 10.1021/acs.nanolett.8b03171
+ER  - 
+
+TY  - JOUR
+LB  - Tang2020
+TI  - Generative Deep Learning Model for Inverse Design of
+               Integrated Nanophotonic Devices
+AU  - Tang, Yingheng
+AU  - Kojima, Keisuke
+AU  - Koike-Akino, Toshiaki
+AU  - Wang, Ye
+AU  - Wu, Jie
+AU  - Nishi, Hiroyuki
+AU  - others
+T2  - Laser and Photonics Reviews
+PY  - 2020
+VL  - 14
+IS  - 12
+SP  - 2000287
+DO  - 10.1002/lpor.202000287
+ER  - 
+
+TY  - JOUR
+LB  - MaBenchmark2022
+TI  - Benchmarking Deep Learning-Based Models on Nanophotonic
+               Inverse Design Problems
+AU  - Ma, Taigao
+AU  - Wang, Haozhu
+AU  - Jay Guo, L.
+T2  - Opto-Electronic Science
+PY  - 2022
+VL  - 1
+IS  - 8
+SP  - 210012
+DO  - 10.29026/oes.2022.210012
+ER  - 
+
+TY  - JOUR
+LB  - Marzban2025
+TI  - Inverse Design in Nanophotonics via Representation Learning
+AU  - Marzban, Reza
+AU  - others
+T2  - Advanced Optical Materials
+PY  - 2025
+DO  - 10.1002/adom.202402105
+ER  - 
+
+TY  - JOUR
+LB  - Keawmuang2025
+TI  - Hybrid Frameworks Integrating Deep Learning and Optimization
+               Methods for Inverse Design in Nanophotonics
+AU  - Keawmuang, Harit
+AU  - others
+T2  - ACS Applied Materials and Interfaces
+PY  - 2025
+VL  - 17
+IS  - 4
+SP  - 4215
+EP  - 4228
+DO  - 10.1021/acsami.4c19012
+ER  - 
+
+TY  - JOUR
+LB  - Dong2024
+TI  - Artificial Neural Network Assisted the Design of
+               Subwavelength-Grating Waveguides for Nanoparticle Optical
+               Trapping
+AU  - Dong, Tianpei
+AU  - others
+T2  - Optics Express
+PY  - 2024
+VL  - 32
+IS  - 10
+SP  - 17412
+EP  - 17426
+DO  - 10.1364/OE.520136
+ER  - 
+
+TY  - JOUR
+LB  - Kim2022
+TI  - Inverse Design of an On-Chip Optical Response Predictor
+               Enabled by a Deep Neural Network
+AU  - Kim, Junhyeong
+AU  - others
+T2  - Optics Express
+PY  - 2022
+VL  - 30
+IS  - 17
+SP  - 30497
+EP  - 30509
+DO  - 10.1364/OE.461860
+ER  - 
+
+TY  - JOUR
+LB  - Raissi2019
+TI  - Physics-Informed Neural Networks: A Deep Learning Framework
+               for Solving Forward and Inverse Problems Involving Nonlinear
+               Partial Differential Equations
+AU  - Raissi, Maziar
+AU  - Perdikaris, Paris
+AU  - Karniadakis, George E.
+T2  - Journal of Computational Physics
+PY  - 2019
+VL  - 378
+SP  - 686
+EP  - 707
+DO  - 10.1016/j.jcp.2018.10.045
+ER  - 
+
+TY  - JOUR
+LB  - Chen2020
+TI  - Physics-Informed Neural Networks for Inverse Problems in
+               Nano-Optics and Metamaterials
+AU  - Chen, Yuyao
+AU  - Lu, Lu
+AU  - Karniadakis, George E. and
+               Dal Negro, Luca
+T2  - Optics Express
+PY  - 2020
+VL  - 28
+IS  - 8
+SP  - 11618
+EP  - 11633
+DO  - 10.1364/OE.384875
+ER  - 
+
+TY  - JOUR
+LB  - LuHard2021
+TI  - Physics-Informed Neural Networks with Hard Constraints for
+               Inverse Design
+AU  - Lu, Lu
+AU  - Pestourie, Rapha"el
+AU  - Yao, Wenjie
+AU  - Wang,
+               Zhicheng
+AU  - Verdugo, Francesc
+AU  - Johnson, Steven G.
+T2  - SIAM Journal on Scientific Computing
+PY  - 2021
+VL  - 43
+IS  - 6
+SP  - B1105
+EP  - B1132
+DO  - 10.1137/21M1397908
+ER  - 
+
+TY  - JOUR
+LB  - Xu2025
+TI  - High Precision, Full-Vector Optical Mode Solving in Waveguides
+               via Fourth-Order Derivative Physics-Informed Neural Networks
+AU  - Xu, Weijie
+AU  - others
+T2  - Optics Express
+PY  - 2025
+DO  - 10.1364/OE.552073
+ER  - 
+
+TY  - JOUR
+LB  - Pan2024
+TI  - Physics-Informed Neural Networks With Embedded Analytical
+               Models: Inverse Design of Multilayer Dielectric-Loaded
+               Rectangular Waveguide Devices
+AU  - Pan, Yin-Qing
+AU  - others
+T2  - IEEE Transactions on Microwave Theory and Techniques
+PY  - 2024
+VL  - 72
+IS  - 6
+SP  - 3456
+EP  - 3470
+DO  - 10.1109/TMTT.2023.3329793
+ER  - 
+
+TY  - CONF
+LB  - Vaswani2017
+TI  - Attention Is All You Need
+AU  - Vaswani, Ashish
+AU  - Shazeer, Noam
+AU  - Parmar, Niki and
+               Uszkoreit, Jakob
+AU  - Jones, Llion
+AU  - Gomez, Aidan N. and
+               Kaiser, Lukasz
+AU  - Polosukhin, Illia
+T2  - Advances in Neural Information Processing Systems
+PY  - 2017
+VL  - 30
+SP  - 5998
+EP  - 6008
+ER  - 
+
+TY  - JOUR
+LB  - Ba2016
+TI  - Layer Normalization
+AU  - Ba, Jimmy Lei
+AU  - Kiros, Jamie Ryan
+AU  - Hinton, Geoffrey E.
+T2  - arXiv preprint
+PY  - 2016
+ER  - 
+
+TY  - CONF
+LB  - He2016
+TI  - Deep Residual Learning for Image Recognition
+AU  - He, Kaiming
+AU  - Zhang, Xiangyu
+AU  - Ren, Shaoqing
+AU  - Sun, Jian
+T2  - Proceedings of the IEEE Conference on Computer Vision and
+               Pattern Recognition
+PY  - 2016
+SP  - 770
+EP  - 778
+DO  - 10.1109/CVPR.2016.90
+ER  - 
+
+TY  - CONF
+LB  - Loshchilov2019
+TI  - Decoupled Weight Decay Regularization
+AU  - Loshchilov, Ilya
+AU  - Hutter, Frank
+T2  - Proceedings of the International Conference on Learning
+               Representations
+PY  - 2019
+ER  - 
+
+TY  - CONF
+LB  - Loshchilov2017
+TI  - SGDR: Stochastic Gradient Descent with Warm Restarts
+AU  - Loshchilov, Ilya
+AU  - Hutter, Frank
+T2  - Proceedings of the International Conference on Learning
+               Representations
+PY  - 2017
+ER  - 
+
+TY  - JOUR
+LB  - Alagappan2019
+TI  - Universal Deep Learning Representation of Effective Refractive
+               Index for Photonics Channel Waveguides
+AU  - Alagappan, Gandhi
+AU  - Png, Ching Eng
+T2  - Journal of the Optical Society of America B
+PY  - 2019
+VL  - 36
+IS  - 10
+SP  - 2636
+EP  - 2642
+DO  - 10.1364/JOSAB.36.002636
+ER  - 
+
+TY  - JOUR
+LB  - Dutt2024
+TI  - Nonlinear and Quantum Photonics Using Integrated Optical
+               Materials
+AU  - Dutt, Avik
+AU  - Mohanty, Aseema
+AU  - Gaeta, Alexander L. and
+               Lipson, Michal
+AU  - others
+T2  - Nature Reviews Materials
+PY  - 2024
+VL  - 9
+SP  - 321
+EP  - 346
+DO  - 10.1038/s41578-024-00668-z
+ER  - 
+
+TY  - JOUR
+LB  - Unal2025
+TI  - A Physics-Aware Neural Network for Effective Refractive Index
+               Prediction of Photonic Waveguides
+AU  - "Unal, Hasan Said
+AU  - Durgun, Ahmet Cemal
+T2  - Optical and Quantum Electronics
+PY  - 2025
+VL  - 57
+SP  - 107
+DO  - 10.1007/s11082-024-08009-8
+ER  - 
+
+TY  - BOOK
+LB  - Boyd_NLO
+TI  - Nonlinear Optics
+AU  - Boyd, Robert W.
+PY  - 2020
+ER  - 
+
+TY  - JOUR
+LB  - Bischof2021
+TI  - Multi-Objective Loss Balancing for Physics-Informed Deep
+               Learning
+AU  - Bischof, Rafael
+AU  - Kraus, Michael A.
+T2  - arXiv preprint
+PY  - 2021
+ER  - 
+
+TY  - JOUR
+LB  - Appas2021
+TI  - Flexible Entanglement-Distribution Network with an AlGaAs
+               Chip for Secure Communications
+AU  - Appas, Florent
+AU  - others
+T2  - npj Quantum Information
+PY  - 2021
+VL  - 7
+SP  - 118
+DO  - 10.1038/s41534-021-00454-7
+ER  - 
+
+TY  - JOUR
+LB  - Flamini2018
+TI  - Photonic quantum information processing: a review
+AU  - Flamini, Michele
+AU  - Spagnolo, Nicol`o
+AU  - Sciarrino, Fabio
+T2  - Reports on Progress in Physics
+PY  - 2018
+VL  - 81
+IS  - 8
+SP  - 086001
+DO  - 10.1088/1361-6633/aad5b2
+ER  - 
+
+TY  - JOUR
+LB  - Slussarenko2019
+TI  - Photonic quantum technologies
+AU  - Slussarenko, Sergey
+AU  - Pryde, Geoff J.
+T2  - Applied Physics Reviews
+PY  - 2019
+VL  - 6
+IS  - 4
+SP  - 041303
+DO  - 10.1063/1.5115814
+ER  - 
+
+TY  - JOUR
+LB  - osti_1355378
+TI  - Materials Data on NbCl2O by Materials Project
+T2  - Materials Project
+PY  - 2020
+DO  - 10.17188/1355378
+ER  - 
+
+TY  - JOUR
+LB  - Wight2021causal
+TI  - Solving Allen-Cahn and Cahn-Hilliard Equations using the Adaptive
+               Physics Informed Neural Networks
+AU  - Wight, Colby L.
+AU  - Zhao, Jia
+T2  - Communications in Computational Physics
+PY  - 2021
+VL  - 29
+IS  - 3
+SP  - 930
+EP  - 954
+DO  - 10.4208/cicp.OA-2020-0086
+ER  - 
+
+TY  - JOUR
+LB  - Wang2024causal
+TI  - Respecting causality for training physics-informed neural networks
+AU  - Wang, Sifan
+AU  - Sankaran, Shyam
+AU  - Perdikaris, Paris
+T2  - Computer Methods in Applied Mechanics and Engineering
+PY  - 2024
+VL  - 421
+SP  - 116813
+DO  - 10.1016/j.cma.2024.116813
+ER  - 
+
+TY  - JOUR
+LB  - Baty2023stiff
+TI  - Solving stiff ordinary differential equations using physics informed neural networks (PINNs): simple recipes to improve training of vanilla-PINNs
+AU  - Baty, Hubert
+T2  - arXiv preprint arXiv:2304.08289
+PY  - 2023
+ER  - 
+
+TY  - JOUR
+LB  - Kuo2014
+TI  - Intermodal phase-matching for second-harmonic generation in AlGaAs waveguides
+AU  - Kuo, Paulina S.
+AU  - Solomon, Glenn S.
+T2  - Nature Communications
+PY  - 2014
+VL  - 5
+SP  - 3875
+DO  - 10.1038/ncomms4875
+ER  - 
+
+TY  - JOUR
+LB  - Saravi2021
+TI  - Lithium Niobate on Insulator: An Emerging Platform for Integrated Quantum Photonics
+AU  - Saravi, Sina
+AU  - Pertsch, Thomas
+AU  - Setzpfandt, Frank
+T2  - Advanced Optical Materials
+PY  - 2021
+VL  - 9
+IS  - 19
+SP  - 2100372
+DO  - 10.1002/adom.202100372
+ER  - 
+
+TY  - JOUR
+LB  - Wang2020photonics
+TI  - Integrated photonic quantum technologies
+AU  - Wang, Jianwei
+AU  - Sciarrino, Fabio
+AU  - Laing, Anthony
+AU  - Thompson, Mark G.
+T2  - Nature Photonics
+PY  - 2020
+VL  - 14
+SP  - 273
+EP  - 284
+DO  - 10.1038/s41566-019-0532-1
+ER  - 
+
+TY  - JOUR
+LB  - shi2025spontaneous
+TI  - Spontaneous Parametric Down-Conversion in 4H-SiC Integrated Platform
+AU  - Shi, Xiaodong
+AU  - Baiju, Angela Anna
+AU  - Dhyani, Veerendra
+AU  - Wang, Sihao
+AU  - Mohanraj, Sakthi Sanjeev
+AU  - Leong, Victor
+AU  - Sun, Jiapeng
+AU  - Deng, Boyang
+AU  - Zhang, Jingjing
+AU  - Wang, Yongsheng
+AU  - Rottwitt, Karsten
+AU  - Ou, Haiyan
+AU  - Zhu, Di
+T2  - Laser & Photonics Reviews
+PY  - 2025
+VL  - 19
+IS  - 17
+SP  - 2500104
+DO  - 10.1002/lpor.202500104
+ER  -
+
+
+TY  - JOUR
+AU  - Liu, Jiacheng
+AU  - Duan, Jiachen
+AU  - Zhu, Pingyu
+AU  - Xia, Gongyu
+AU  - Hong, Qilin
+AU  - Zhang, Kaikai
+AU  - Zhu, Zhihong
+AU  - Qin, Shiqiao
+AU  - Xu, Ping
+TI  - Modal phase-matching in thin-film lithium niobate waveguides for efficient generation of entangled photon pairs
+JO  - Optics Express
+VL  - 32
+IS  - 23
+SP  - 40629
+EP  - 40639
+PY  - 2024
+DO  - 10.1364/OE.539105
+ER  - 

@@ -1,0 +1,34 @@
+\subsection{Differentiable Forward Surrogate Solver and Network Architecture Details}
+\label{supp:neural_architecture}
+
+The NanoPhotoNet--MPM forward surrogate contains three connected pieces: a
+DeepONet transverse mode solver, a non-trainable physics conversion block, and a
+parameter-conditioned coupled-wave-equation neural propagator.
+
+\begin{enumerate}[leftmargin=*]
+  \item NanoPhotoNet--MPM: The full forward model combining the transverse solver,
+  the propagator, and the physics conversion block. The two trainable modules are
+  optimized in separate stages rather than by a single simultaneous loss.
+  \item EigenmodeDeepONet: The transverse mode solver maps waveguide dimensions,
+  wavelength, mode index, polarization label, and transverse coordinates to the
+  six-component vector field
+  $\mathbf{E}(x,y)=[E_x,E_y,E_z,H_x,H_y,H_z]$ and the effective index
+  $n_{\mathrm{eff}}$. The branch network uses three linear-LayerNorm-GELU blocks
+  followed by a $6P$ field projection and an index head. The trunk network maps the
+  coordinate pair through random Fourier features and a multilayer perceptron to the
+  $P=128$ synthesis basis.
+  \item Physics Conversion Block: A differentiable, zero-trainable-parameter block
+  computes the normalized modal overlap score $K$ and the phase mismatch
+  $\Delta\beta=\beta_p-2\beta_s$ from the predicted fields and effective indices. It
+  bridges the transverse field solver to the longitudinal coupled-wave equations.
+  \item CWE-PINN: The propagator maps the coupling score, phase mismatch, loss
+  coefficients, input amplitudes, and propagation coordinate to the real and imaginary
+  parts of $(A_p,A_s,A_i)(z)$. The network is wrapped by an analytic lossy initial
+  condition so that the input amplitudes are satisfied exactly at $z=0$. During
+  Stage~2 training, a zero-trainable-parameter RK4 solver supplies reference
+  trajectories, while the coupled-wave residual provides the physics-informed
+  regularizer.
+\end{enumerate}
+
+The structural parameter counts of these modules are reported in
+Table~\ref{tab:model_specs} of the main manuscript.

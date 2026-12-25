@@ -1,0 +1,13 @@
+%% stfloats.sty  --  minimal stub for MiKTeX compatibility
+%% The real stfloats package provides \dbltopfraction, \dblfloatpagefraction,
+%% and the dblfloat option for figure*/table* environments.
+%% This stub satisfies the \RequirePackage{stfloats} call in cas-dc.cls
+%% without loading the full package (which is unavailable in some MiKTeX builds).
+\ProvidesPackage{stfloats}[2024/01/01 stfloats stub for cas-dc compatibility]
+
+% These parameters are already defined in LaTeX kernel; we just set sensible values
+\@ifundefined{c@dblfloat}{}{}  % safety guard
+
+% Provide \fnbelowfloat if not already defined (used by some journals)
+\providecommand{\fnbelowfloat}{}
+\providecommand{\fnunderfloat}{}

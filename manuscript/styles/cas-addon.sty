@@ -1,0 +1,49 @@
+%% cas-addon.sty
+%% Supplementary style additions for the NanoPhotoNet-MPM manuscript.
+%% Loaded AFTER cas-dc.cls, which already provides:
+%%   amsmath, amssymb, booktabs, hyperref, xcolor, geometry, graphicx,
+%%   natbib, array, colortbl, multirow, makecell, dcolumn, xspace, xstring,
+%%   footmisc, etoolbox, balance, stfloats (stub), expl3, xparse.
+%% This file adds ONLY packages and definitions NOT bundled by cas-dc.cls.
+%%
+\ProvidesPackage{styles/cas-addon}
+
+%% -- Additional packages not in cas-dc.cls --
+\usepackage[version=4]{mhchem}      % \ce{NbOCl2}
+\usepackage{siunitx}                % \SI, \si, \qty
+\usepackage{tabularx}               % tabularx environment
+\usepackage{placeins}               % \FloatBarrier
+\usepackage{enumitem}               % tighten list spacing
+
+%% -- siunitx setup --
+\sisetup{detect-all, group-separator={,}}
+
+%% -- Custom tabularx column types --
+%% Use unique names to avoid redefining cas-dc.cls existing columns
+\newcolumntype{TX}{>{\centering\arraybackslash}X}   % centred X column
+
+%% -- Float spacing --
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 4pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+%% -- List tightening --
+\setlist{nosep, leftmargin=*}
+
+%% -- Caption spacing --
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{2pt}
+
+%% -- Define navyblue for table row highlighting --
+\@ifundefined{navyblue}{%
+  \definecolor{navyblue}{rgb}{0.0, 0.0, 0.5}%
+}{}
+
+%% -- Shorthand macros --
+\newcommand{\nm}{\,\mathrm{nm}}
+\providecommand{\neff}{n_{\mathrm{eff}}}
+\providecommand{\ket}[1]{|#1\rangle}
+\providecommand{\bra}[1]{\langle#1|}
+
+%% -- Backmatter spacing helper (no-op; cas-dc handles it) --
+\providecommand{\backmatterformat}{}

@@ -1,0 +1,32 @@
+{
+  "Type-0": {
+    "mode_combination": [
+      5,
+      0,
+      0
+    ],
+    "spectral_purity_P": 0.026816067870504418,
+    "schmidt_number_K": 37.29107506846378,
+    "hom_visibility_formula": -0.9463678642589912,
+    "max_hom_visibility": 0.026816067870504418,
+    "heralding_efficiency_0.5mm": 0.9970628754024627,
+    "heralding_efficiency_5.0mm": 0.9710139306149891,
+    "car_at_0.5mm": 9802.388690714552,
+    "pair_rate_proxy_K_overlap": 0.14940682511424935
+  },
+  "Type-I": {
+    "mode_combination": [
+      3,
+      0,
+      0
+    ],
+    "spectral_purity_P": 0.014660097108714437,
+    "schmidt_number_K": 68.21237216809209,
+    "hom_visibility_formula": -0.9706798057825712,
+    "max_hom_visibility": 0.014660097108714437,
+    "heralding_efficiency_0.5mm": 0.9997358680952432,
+    "heralding_efficiency_5.0mm": 0.9973618181970129,
+    "car_at_0.5mm": 9802.909207959188,
+    "pair_rate_proxy_K_overlap": 0.14376781666107363
+  }
+}

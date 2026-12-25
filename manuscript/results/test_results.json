@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "dataset_audit": "PASS",
+    "audited_index_fit": "PASS",
+    "field_reconstruction": "SKIP",
+    "physics_scaling": "PASS",
+    "optimizer": "FAIL",
+    "generated_artifacts": "PASS"
+  },
+  "details": {
+    "dataset_audit": {
+      "status": "PASS",
+      "raw_geometry_count": 100,
+      "valid_pairs_by_index_tables": 70,
+      "rejected_geometry_count_by_index_tables": 30,
+      "profile_tensor_present": false
+    },
+    "audited_index_fit": {
+      "status": "PASS",
+      "paired_geometry_count": 70,
+      "mae": 0.003964996193616935,
+      "median": 0.0028847263611138096,
+      "p95": 0.009565646670451254,
+      "max": 0.03028964249889321,
+      "holdout_resampling_note": "These 10 values resample errors from one frozen checkpoint; they are not a substitute for retraining k-fold cross-validation.",
+      "holdout_resampled_mae": [
+        0.004138156166786667,
+        0.004576878010052513,
+        0.004343369780781354,
+        0.004935430072263706,
+        0.005134374340448785,
+        0.0032244232058923983,
+        0.0034626440981748324,
+        0.004999501222311195,
+        0.0033186700913382305,
+        0.003421527477827337
+      ],
+      "holdout_resampled_mae_mean": 0.004155497446587702,
+      "holdout_resampled_mae_std": 0.0007511422784444227,
+      "samples": 140,
+      "audit_status": "computed_from_frozen_checkpoint"
+    },
+    "field_reconstruction": {
+      "status": "SKIP",
+      "reason": "Missing data/fde_profiles_128x128.npy; field reconstruction cannot be reproduced from this checkout."
+    },
+    "physics_scaling": {
+      "status": "PASS",
+      "self_overlap_min": 1.0,
+      "z0_pump_real": 1.0,
+      "z0_signal_real": 0.0010000000474974513,
+      "alpha_np_per_m_pump": 115.12925720214844
+    },
+    "optimizer": {
+      "status": "FAIL",
+      "finite": false,
+      "unique_fitness": 4,
+      "best_probe_w_h": [
+        700.0,
+        200.0
+      ]
+    },
+    "generated_artifacts": {
+      "status": "PASS",
+      "missing": [],
+      "optimal_w_nm": 666.8731272220158,
+      "optimal_h_nm": 200.00000000000003,
+      "purity_lossless": 0.0634732037089629,
+      "pair_rate_slope": 1.0000000000000004,
+      "hom_visibility_upper_bound": 0.0634874057548098
+    }
+  }
+}

@@ -1,0 +1,2 @@
+from .waveguide_config import dispersion_reference_table, group_index, group_velocity_mismatch, load_nbocl2_nk_table, phase_index_mismatch, refractive_index, resolve_material_file
+__all__ = ['dispersion_reference_table', 'group_index', 'group_velocity_mismatch', 'load_nbocl2_nk_table', 'phase_index_mismatch', 'refractive_index', 'resolve_material_file']

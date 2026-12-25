@@ -1,0 +1,18 @@
+{
+  "purity_lossless": 0.07032793493207512,
+  "schmidt_number_lossless": 14.219100858937928,
+  "purity_lossy": 0.07036258222207692,
+  "schmidt_number_lossy": 14.212099221199995,
+  "purity_map_min": 0.02125052935395246,
+  "purity_map_max": 0.2406062388128476,
+  "optimal_w_nm": 283.13271701331365,
+  "optimal_h_nm": 500.00000000000006,
+  "model_neff_p": 1.4677706956863403,
+  "model_neff_s": 1.4677708148956299,
+  "model_ng_p": 2.106235533952713,
+  "model_ng_s": 2.277452230453491,
+  "signal_marginal_fwhm_nm": null,
+  "idler_marginal_fwhm_nm": null,
+  "jsi_wavelength_correlation": -0.9956400568931509,
+  "heralding_efficiency_5dB_3p5mm": 0.6669919663030122
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "length_mm": 5.0,
+    "peak_intensity": 3.3850063295410014e-06,
+    "peak_ratio_percent": 16.238205754728245,
+    "fwhm_thz": 2.082082082082078,
+    "integrated_yield": 5.979549632884677e-06
+  },
+  {
+    "length_mm": 10.0,
+    "peak_intensity": 1.3447864364775085e-05,
+    "peak_ratio_percent": 64.51071793018065,
+    "fwhm_thz": 0.5605605605605604,
+    "integrated_yield": 2.2935685965677666e-05
+  },
+  {
+    "length_mm": 15.0,
+    "peak_intensity": 1.432845850907608e-05,
+    "peak_ratio_percent": 68.73501399036184,
+    "fwhm_thz": 54.61461461461461,
+    "integrated_yield": 4.356679318345931e-05
+  },
+  {
+    "length_mm": 20.0,
+    "peak_intensity": 2.4624420637616772e-05,
+    "peak_ratio_percent": 118.12574925341931,
+    "fwhm_thz": 40.84084084084085,
+    "integrated_yield": 7.244579318397517e-05
+  },
+  {
+    "length_mm": 25.0,
+    "peak_intensity": 2.446379450985185e-05,
+    "peak_ratio_percent": 117.3552100406948,
+    "fwhm_thz": 49.089089089089086,
+    "integrated_yield": 9.993160103479809e-05
+  },
+  {
+    "length_mm": 30.0,
+    "peak_intensity": 3.580970543386908e-05,
+    "peak_ratio_percent": 171.78265215540208,
+    "fwhm_thz": 40.68068068068067,
+    "integrated_yield": 0.00013326914471227896
+  }
+]

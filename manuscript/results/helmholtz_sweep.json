@@ -1,0 +1,26 @@
+[
+  {
+    "lambda_helm": 0.01,
+    "val_neff_mae": 0.002982102334499359,
+    "val_overlap_loss": 0.3408934772014618,
+    "val_helm_res": 0.11847702972590923
+  },
+  {
+    "lambda_helm": 0.1,
+    "val_neff_mae": 0.002524271607398987,
+    "val_overlap_loss": 0.3369545489549637,
+    "val_helm_res": 0.123255655169487
+  },
+  {
+    "lambda_helm": 1.0,
+    "val_neff_mae": 0.003536432981491089,
+    "val_overlap_loss": 0.3494502753019333,
+    "val_helm_res": 0.08432274870574474
+  },
+  {
+    "lambda_helm": 10.0,
+    "val_neff_mae": 0.007784634828567505,
+    "val_overlap_loss": 0.35147684812545776,
+    "val_helm_res": 0.02174016274511814
+  }
+]

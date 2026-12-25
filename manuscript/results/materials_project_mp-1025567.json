@@ -1,0 +1,204 @@
+{
+  "source": "Materials Project API via mp_api.client.MPRester",
+  "material_id": "mp-1025567",
+  "summary": {
+    "material_id": "mp-1025567",
+    "formula_pretty": "NbCl2O",
+    "formula_anonymous": "ABC2",
+    "chemsys": "Cl-Nb-O",
+    "elements": [
+      "Cl",
+      "Nb",
+      "O"
+    ],
+    "nelements": 3,
+    "nsites": 8,
+    "symmetry": {
+      "crystal_system": "Monoclinic",
+      "symbol": "C2",
+      "hall": null,
+      "number": 5,
+      "point_group": "2",
+      "symprec": 0.1,
+      "angle_tolerance": 5.0,
+      "version": "2.5.0"
+    },
+    "volume": 172.50529083906667,
+    "density": 3.461742928261133,
+    "density_atomic": 21.563161354883334,
+    "energy_above_hull": 0.0,
+    "formation_energy_per_atom": -2.235416225,
+    "is_stable": true,
+    "band_gap": 0.9093,
+    "is_gap_direct": false,
+    "is_metal": false,
+    "ordering": "NM",
+    "total_magnetization": 0.0,
+    "theoretical": true,
+    "deprecated": false,
+    "last_updated": "2025-09-23T22:41:48.873000+00:00"
+  },
+  "structure_summary": {
+    "formula": "NbCl2O",
+    "sites": 8,
+    "lattice": {
+      "a_angstrom": 3.91678724,
+      "b_angstrom": 7.041576532382895,
+      "c_angstrom": 6.742117242945094,
+      "alpha_deg": 104.42154984914832,
+      "beta_deg": 90.0,
+      "gamma_deg": 106.14795072364902,
+      "volume_angstrom3": 172.50529083906667
+    }
+  },
+  "similarity_metadata": {
+    "material_id": "mp-1025567",
+    "formula_pretty": "NbCl2O",
+    "composition": {
+      "Nb": 2.0,
+      "Cl": 4.0,
+      "O": 2.0
+    },
+    "composition_reduced": {
+      "Nb": 1.0,
+      "Cl": 2.0,
+      "O": 1.0
+    },
+    "symmetry": {
+      "crystal_system": "Monoclinic",
+      "symbol": "C2",
+      "hall": "C 2y",
+      "number": 5,
+      "point_group": "2",
+      "symprec": 0.1,
+      "angle_tolerance": 5.0,
+      "version": "2.6.0"
+    },
+    "density": 3.4617429330976606,
+    "volume": 172.50529083906667,
+    "deprecated": true,
+    "last_updated": "2025-11-05T22:17:40.848000+00:00"
+  },
+  "top_similarity_matches": [
+    {
+      "task_id": "mp-550070",
+      "nelements": 3,
+      "dissimilarity": 16.50726139232188,
+      "formula": "Nb2 Br4 O2"
+    },
+    {
+      "task_id": "mp-3201666",
+      "nelements": 4,
+      "dissimilarity": 28.160207383771564,
+      "formula": "Nb2 I3 Br1 O2"
+    },
+    {
+      "task_id": "mp-549720",
+      "nelements": 3,
+      "dissimilarity": 31.502224091752268,
+      "formula": "Nb2 I4 O2"
+    },
+    {
+      "task_id": "mp-29027",
+      "nelements": 3,
+      "dissimilarity": 38.42818188503132,
+      "formula": "Ta2 I4 O2"
+    },
+    {
+      "task_id": "mp-1216404",
+      "nelements": 3,
+      "dissimilarity": 43.25716006181059,
+      "formula": "V4 Cl8 O4"
+    },
+    {
+      "task_id": "mp-36862",
+      "nelements": 3,
+      "dissimilarity": 43.263112774660165,
+      "formula": "V2 Cl4 O2"
+    },
+    {
+      "task_id": "mp-32780",
+      "nelements": 2,
+      "dissimilarity": 46.57928454654534,
+      "formula": "Au4 Cl4"
+    },
+    {
+      "task_id": "mp-570140",
+      "nelements": 2,
+      "dissimilarity": 46.65951224423635,
+      "formula": "Au4 Br4"
+    },
+    {
+      "task_id": "mp-1235035",
+      "nelements": 5,
+      "dissimilarity": 49.502480916968004,
+      "formula": "Rb2 Li1 Pu1 Cl4 O2"
+    },
+    {
+      "task_id": "mp-1213093",
+      "nelements": 3,
+      "dissimilarity": 49.931451773176974,
+      "formula": "Ho4 P8 O8"
+    },
+    {
+      "task_id": "mp-1208250",
+      "nelements": 3,
+      "dissimilarity": 50.05663944299839,
+      "formula": "Tm4 P8 O8"
+    },
+    {
+      "task_id": "mp-9252",
+      "nelements": 2,
+      "dissimilarity": 50.078208129096204,
+      "formula": "Hg3 S3"
+    },
+    {
+      "task_id": "mp-27713",
+      "nelements": 3,
+      "dissimilarity": 50.116225411027564,
+      "formula": "V1 Br2 O1"
+    },
+    {
+      "task_id": "mp-29194",
+      "nelements": 3,
+      "dissimilarity": 50.185143736434604,
+      "formula": "Cs4 Au4 Se6"
+    },
+    {
+      "task_id": "mp-3249398",
+      "nelements": 3,
+      "dissimilarity": 50.29310805448881,
+      "formula": "Np1 Br2 O1"
+    },
+    {
+      "task_id": "mp-1209692",
+      "nelements": 3,
+      "dissimilarity": 50.658926018507664,
+      "formula": "Sc4 P8 O8"
+    },
+    {
+      "task_id": "mp-1213470",
+      "nelements": 3,
+      "dissimilarity": 52.15726733622066,
+      "formula": "Dy4 P8 O8"
+    },
+    {
+      "task_id": "mp-27712",
+      "nelements": 3,
+      "dissimilarity": 52.830446575623675,
+      "formula": "V1 Cl2 O1"
+    },
+    {
+      "task_id": "mp-1541909",
+      "nelements": 3,
+      "dissimilarity": 53.18506520380018,
+      "formula": "Cs2 Te2 Au2"
+    },
+    {
+      "task_id": "mp-29132",
+      "nelements": 3,
+      "dissimilarity": 53.42265097054987,
+      "formula": "Ru1 Cl2 O1"
+    }
+  ]
+}

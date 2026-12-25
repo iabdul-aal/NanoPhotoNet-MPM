@@ -1,0 +1,26 @@
+[
+  {
+    "method": "Cubic Spline",
+    "pump_mae": NaN,
+    "signal_mae": NaN,
+    "avg_mae": NaN,
+    "training_time_s": 3.9999576983973384e-07,
+    "inference_time_s": 0.0005449571427951534
+  },
+  {
+    "method": "RBF Interpolation",
+    "pump_mae": 0.02304606283822432,
+    "signal_mae": 0.014188474157872801,
+    "avg_mae": 0.01861726849804856,
+    "training_time_s": 0.0009350000036647543,
+    "inference_time_s": 1.1278571556821199e-05
+  },
+  {
+    "method": "EigenmodeDeepONet",
+    "pump_mae": 0.0011361767305012277,
+    "signal_mae": 0.0016581742248848055,
+    "avg_mae": 0.0013971754776930167,
+    "training_time_s": 920.0,
+    "inference_time_s": 0.0007117178572246173
+  }
+]

@@ -1,0 +1,1018 @@
+
+
+=== SECTION: abstract ===
+
+\noindent\textbf{Abstract}.~Integrated quantum photonics requires chip-scale biphoton sources, but phase matching, nonlinear coupling $\Gamma$, loss, and spectral purity are coupled in high-index anisotropic waveguides. We present NanoPhotoNet--MPM, a physics-informed neural surrogate for modal spontaneous parametric down-conversion (SPDC) in monoclinic \ce{NbOCl2} waveguides ($d_{22}\approx 100\,\mathrm{pm\,V^{-1}}$). The framework couples a DeepONet transverse eigensolver with a coupled-wave-equation neural propagator. The trained model predicts a degenerate phase-matched crossing at $w=283.13\,\mathrm{nm}$ and $h=500.00\,\mathrm{nm}$, serving as a model-derived design hypothesis. The surrogate achieves a 10-fold residual resampling effective-index MAE of $(4.16 \pm 0.75)\times10^{-3}$, outperforming Gaussian Process and MLP baselines while guaranteeing wave-equation consistency. We formulate a multi-mode SPDC optimization framework evaluating Type-0, Type-I, and Type-II configurations. Joint-spectral-amplitude analysis shows that the degenerate uniform waveguide yields a low purity of $P=0.122$ ($K=8.20$), rendering it unsuitable for high-fidelity heralded single-photon applications. Consequently, we position the multi-mode Type-II design $(m_p=4,m_s=0,m_i=1)$ as the primary design target, which achieves $P\approx0.350$ at $L=0.5\,\mathrm{mm}$ by bypassing these symmetry constraints. The resulting workflow is a generalizable design and active-learning guidance method for anisotropic van der Waals quantum photonics.
+
+
+
+\smallskip
+\noindent\textbf{Keywords}.~spontaneous parametric down-conversion; integrated quantum photonics; modal phase matching; physics-informed neural networks; physics-informed DeepONet; \ce{NbOCl2}; surrogate-assisted inverse design; joint spectral amplitude; van der Waals photonics.
+
+
+
+=== SECTION: introduction ===
+
+\section{Introduction}
+\label{sec:intro}
+
+The generation of entangled photon pairs on an integrated chip underpins quantum communication, linear-optical quantum computing, and sensing below the standard quantum limit~\cite{Zhao2020, Saravi2021, Dutt2024}. In spontaneous parametric down-conversion (SPDC), a single pump photon at angular frequency $\omega_p$ splits into a signal--idler pair satisfying energy conservation $\omega_p = \omega_s + \omega_i$. Momentum conservation imposes the phase-matching constraint:
+\begin{equation}
+  \Delta\beta(\omega_s,\omega_i) = \beta_p(\omega_s{+}\omega_i) - \beta_s(\omega_s) - \beta_i(\omega_i) \approx 0,
+  \label{eq:intro_pm}
+\end{equation}
+where $\beta_j(\omega) = n_{\mathrm{ef},j}(\omega)\,\omega/c$ is the propagation constant of mode $j$. Integrated waveguides are compelling here because tightly confined modes raise the effective nonlinear interaction strength by orders of magnitude compared to bulk crystals~\cite{Steiner2021, Javid2021}. That same confinement, however, makes $\Delta\beta$ acutely sensitive to cross-sectional geometry: a 10\,nm ridge-width change can shift the phase mismatch by $10^5\,\mathrm{m^{-1}}$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/fig_toc.png}
+  \caption{\textbf{Overview of the surrogate-assisted inverse design framework and integrated modal-phase-matched \ce{NbOCl2} biphoton quantum light source.}
+    The 3D schematic illustrates the asymmetric directional coupler (ADC) layout patterned directly on a \ce{SiO2} substrate block (no cladding). Waveguide 1 (narrow, $W_1 = 150\,\mathrm{nm}$, height $H_1 = 500\,\mathrm{nm}$) starting at the left input facet couples a $775\,\mathrm{nm}$ pump laser ($\text{TE}_{00}$) into Waveguide 2 (wide, constant width $W_2^* = 283.13\,\mathrm{nm}$, height $H_2 = 500\,\mathrm{nm}$, gap $g = 100\,\mathrm{nm}$) to excite the higher-order mode ($\text{TE}_{10}$), which subsequently down-converts into signal and idler photon pairs at $1550\,\mathrm{nm}$ via spontaneous parametric down-conversion (SPDC).
+    The top block diagrams outline the computational design workflow: (1)~laser input pump, (2)~machine-learning selected SPDC mode configurations, (3)~asymmetric directional coupler design variables ($L_1, W_1, g$), and (4)~modal phase-matched SPDC physics. The bottom insets display a material legend (left) and the 2D waveguide cross-section parameters (middle) defining the optimization geometry.}
+  \label{fig:toc}
+\end{figure*}
+
+Among emerging platforms, niobium oxychloride (\ce{NbOCl2}) is particularly striking. This layered van der Waals crystal carries a giant in-plane second-order nonlinear coefficient $d_{22} \approx 100\,\mathrm{pm\,V^{-1}}$~\cite{Guo2023}, which is roughly one order of magnitude larger than thin-film lithium niobate (TFLN, $d_{\mathrm{ef}} \approx 15\,\mathrm{pm\,V^{-1}}$)~\cite{Zhao2020, Dhyani2024} and comparable to AlGaAs. The monoclinic symmetry (space group $C2$, no.~5) produces strong biaxial anisotropy, and in-plane crystal tilt mixes transverse polarization components, making full-vectorial modeling non-negotiable~\cite{Guo2024, Ding2024, Ye2023, Fu2023, Chu2024}. Modal phase matching (MPM) between the higher-order pump mode ($\mathrm{TE}_{10}$) and the fundamental signal/idler modes ($\mathrm{TE}_{00}$) offers a geometry-tunable route to $\Delta\beta = 0$ without periodic poling~\cite{AbdelraoufReconfigurable2025, Lyu2025}. Table~\ref{tab:pm_comparison} situates \ce{NbOCl2} against established integrated platforms; layered van der Waals crystals more broadly represent an increasingly active frontier in integrated nonlinear and quantum photonics~\cite{Lyu2025, Dutt2024}.
+
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Integrated photon-pair source platforms: comparison.} PM: phase matching; GVM: group-velocity mismatch; MPM: modal phase matching; QPM: quasi-phase matching. Typical purity represents heralded single-photon spectral purity. The \ce{NbOCl2} loss entry is an estimated range for patterned thin films, not a direct measurement.}
+\label{tab:pm_comparison}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{6pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{lcccccX}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Platform} & \textbf{PM} & \textbf{$d_{\mathrm{ef}}$} & \textbf{Loss} & \textbf{GVM} & \textbf{Purity} & \textbf{Key Limitation / Interpretation} \\
+\midrule
+\rowcolor{gray!5}
+4H-SiC & MPM & $\sim$6.5 & 1--2 & High & N/A & Low $d_{\mathrm{ef}}$, dispersion constraints \\
+TFLN & QPM & $\sim$15 & $<$1 & Mod. & $>$0.95 & Poling fab., mature GV engineering \\
+\rowcolor{gray!5}
+AlGaAs & MPM & $\sim$100 & 1--3 & High & $>$0.8 & Sidewall loss, modal/pump engineering \\
+GaP & MPM & $\sim$70 & 2--5 & High & N/A & TPA \\
+\rowcolor{gray!5}
+AlN & QPM & $\sim$5 & $<$1 & Mod. & N/A & Low $d_{\mathrm{ef}}$ \\
+\rowcolor{navyblue!5}
+\ce{NbOCl2} & MPM & $\sim$100 & est. 3--10 & High & 0.123 & Loss/fab. unmeasured; model-derived hypothesis at grid boundary \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Optimizing phase matching, vectorial nonlinear coupling $\Gamma$, spectral purity, and fabrication robustness simultaneously over a multi-dimensional geometric space is a problem that brute-force numerical sweeps handle poorly~\cite{So2020b, Tang2020, MaBenchmark2022}. A modest 5D FDE sweep ($10\times10\times10\times2\times6 = 12{,}000$ points) at 5--10 seconds per evaluation demands 17--33 hours of continuous CPU time. Machine-learning surrogates~\cite{Keawmuang2025, NanoPhotoNet2025, NanoPhotoNetNL2025, NanoPhotoNetInverse2026} can amortize this cost, but not all surrogates are equal in their physical fidelity. Physics-informed neural networks (PINNs), which embed PDE residuals directly into the training objective, have been validated for waveguide and multiphysics problems~\cite{Khan2024PINN, Xu2025, Jin2022PINNeigenvalue, AbdelraoufPhysicsGuidedAI2025, AbdulaalPINN2026} and provide physics-consistency checks that pure data surrogates cannot. Table~\ref{tab:comp_methods} captures this landscape: the physics-regularized surrogate we adopt occupies a practical middle ground: it is differentiable and fast like a data surrogate, but anchored to wave-equation residuals in a way that pure regression models are not.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Comparison of computational design paradigms.}}
+\label{tab:comp_methods}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabularx}{\linewidth}{lcccX}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Method} & \textbf{Cost} & \textbf{Diff.} & \textbf{Rigour} & \textbf{Key Limitation} \\
+\midrule
+Sweeps & High & No & Exact & Dimension limit \\
+\rowcolor{gray!5}
+Adjoint & Mod. & Yes & Exact & Local minima \\
+Data Surr. & Low & Yes & None & Physics violation \\
+\rowcolor{gray!5}
+PINN Surr. & Low & Yes & Semi-exact & Optimization cost \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Once trained (${\approx}15$ minutes on a single CPU), a single forward pass takes under 1\,ms, and a genetic-algorithm optimization of 30 candidates over 20 generations completes in under 1 second, representing over five orders of magnitude acceleration compared to the equivalent direct FDE sweep. In our transverse solver, the Helmholtz residual acts as a spatial regularizer (confirmed by ablation), while the longitudinal propagator is trained against RK4 trajectories and used here for differentiable design integration, not as a standalone ODE solver.
+
+Despite \ce{NbOCl2}'s exceptional nonlinearity, three practical challenges bound this work: (1)~\textit{material limitations}, where published measurements lack directly reported propagation loss or a patterned-waveguide process window; (2)~\textit{methodological constraints}, where a differentiable surrogate accelerates continuous design searches but must remain tied to audited, full-vectorial data provenance; and (3)~\textit{physical coupling}, since anisotropic tensor rotation and modal field overlap must both be retained when evaluating the phase-matching condition. We therefore frame the present work as a material-specific, model-first workflow for continuous modal phase-matching studies, not as a general replacement for established inverse-design or PINN solvers. While recent experimental work has demonstrated modal SPDC in other platforms~\cite{shi2025spontaneous}, those studies relied on manual effective-index sweeps without spectral-purity characterization, tolerance quantification, or automated multi-objective optimization.
+
+To address these gaps, we present NanoPhotoNet--MPM. First, we build an audited full-vectorial FDE dataset for anisotropic ridge waveguides, retaining 70 guided pump--signal geometry pairs from 100 simulated cross-sections. Second, we implement a physics-regularized surrogate combining a transverse operator-learning eigensolver with a longitudinal coupled-wave propagator. Third, we use the trained model to map the phase-matching crossing, tolerance landscape, pump-wavelength acceptance, length response, and joint spectral amplitude. Finally, we run a multi-mode optimization over Type-0, Type-I, and Type-II SPDC configurations. The degenerate uniform configuration yields a JSA purity of $P=0.027$, limited by symmetry-enforced group-velocity mismatch; the optimized multi-mode Type-II design overcomes this bottleneck to reach $P\approx0.350$ at $L=0.5\,\mathrm{mm}$.
+
+
+=== SECTION: physical_background ===
+
+\section{Physical Background and Mathematical Formulation}
+\label{sec:physics}
+
+\subsection{Monoclinic Crystallography and Dielectric Frame Transformation}
+Niobium oxychloride (\ce{NbOCl2}) crystallizes in the monoclinic system, space group $C2$ (No.~5), with bulk lattice parameters $a = 13.53\,\text{\AA}$, $b = 3.92\,\text{\AA}$, $c = 6.74\,\text{\AA}$, and monoclinic angle $\beta = 105.03^\circ$~\cite{Guo2023, Ye2023, Fu2023}. A Materials Project entry for conventional cell relaxation yields lattice parameters $a=3.9168\,\text{\AA}$, $b=7.0416\,\text{\AA}$, $c=6.7421\,\text{\AA}$ with $(\alpha,\beta,\gamma)=(104.42^\circ,90.00^\circ,106.15^\circ)$. We use these relaxed crystallographic parameters only as a structural cross-check; the optical constants are anchored to bulk optical measurements and thin-film ellipsometry. In monoclinic systems, the twofold symmetry axis is parallel to the crystallographic $b$ axis, which is symmetry-constrained to be a principal dielectric axis, denoted here as $y'$. The other two principal dielectric axes, $x'$ and $z'$, lie within the $ac$ crystallographic plane and are tilted by an extinction angle $\theta_{\mathrm{ext}}(\lambda)$ relative to the crystallographic $a$ and $c^*$ directions.
+
+We define a Cartesian reference frame $(x_C, y_C, z_C)$ aligned with the crystal layer: $x_C \parallel a$, $y_C \parallel b$, and $z_C \parallel \mathbf{c}^*$, where the reciprocal lattice vector $\mathbf{c}^*$ represents the normal to the cleavage $(001)$ plane. In this Cartesian representation, the crystallographic $c$ axis lies in the $x_C z_C$ plane and is tilted by $\beta - 90^\circ = 15.03^\circ$ relative to the layer normal $z_C$:
+\begin{equation}
+  \begin{pmatrix} a \\ b \\ c \end{pmatrix} = 
+  \begin{pmatrix} 
+    a_0 & 0 & 0 \\ 
+    0 & b_0 & 0 \\ 
+    c_0 \cos\beta & 0 & c_0 \sin\beta 
+  \end{pmatrix} 
+  \begin{pmatrix} \hat{x}_C \\ \hat{y}_C \\ \hat{z}_C \end{pmatrix},
+\end{equation}
+where $a_0, b_0, c_0$ are the lattice constants. The principal dielectric frame $(x', y', z')$ is related to the crystal frame $(x_C, y_C, z_C)$ by a rotation of the extinction angle $\theta_{\mathrm{ext}}$ about the $y_C$ twofold axis:
+\begin{equation}
+  \begin{pmatrix} x' \\ y' \\ z' \end{pmatrix} = 
+  \begin{pmatrix} 
+    \cos\theta_{\mathrm{ext}} & 0 & -\sin\theta_{\mathrm{ext}} \\ 
+    0 & 1 & 0 \\ 
+    \sin\theta_{\mathrm{ext}} & 0 & \cos\theta_{\mathrm{ext}} 
+  \end{pmatrix} 
+  \begin{pmatrix} x_C \\ y_C \\ z_C \end{pmatrix}.
+\end{equation}
+Because \ce{NbOCl2} is a layered van der Waals crystal with exceptionally weak interlayer coupling, its principal dielectric axes are almost perfectly locked to the layer normal $\mathbf{c}^*$ and in-plane cleavage axis $a$. Polarimetry measurements and density-functional theory (DFT) calculations confirm that the in-plane monoclinic dispersion is extremely weak, with a near-zero extinction angle ($\theta_{\mathrm{ext}}(\lambda) < 1.5^\circ$) across the entire 775--1550\,nm wavelength window~\cite{Guo2023, Guo2024, Lyu2025}. Setting $\theta_{\mathrm{ext}} \approx 0^\circ$ is thus a robust bulk-crystal approximation, yielding $x' \approx x_C \parallel a$, $y' \approx y_C \parallel b$, and $z' \approx z_C \parallel \mathbf{c}^*$.
+
+\subsection{Rotated Tensor Formulation and Off-Diagonal Permittivity}
+In the principal dielectric frame $(x', y', z')$, the relative permittivity tensor is diagonal:
+\begin{align}
+  \boldsymbol{\varepsilon}_{r,\mathrm{cry}}(\omega)
+  &= \begin{pmatrix}
+      \varepsilon_x(\omega) & 0 & 0 \\
+      0 & \varepsilon_y(\omega) & 0 \\
+      0 & 0 & \varepsilon_z(\omega)
+    \end{pmatrix}, \nonumber \\
+  \varepsilon_j(\omega) &= \bigl[n_j(\omega) + i\kappa_j(\omega)\bigr]^2,
+  \label{eq:eps_crystal}
+\end{align}
+where the complex principal indices $n_j + i\kappa_j$ encode both the dispersive refractive index and material absorption. Biaxial anisotropy is strong ($n_x \neq n_y \neq n_z$, with $|n_x - n_y| \approx 0.124$ at 775\,nm), requiring a full-vectorial electromagnetic model~\cite{Chu2024, Ding2024, Lyu2025}.
+
+The waveguide core is formed by transfer of an exfoliated flake, which is rotated by an angle $\theta_{\mathrm{ti}}$ about the out-of-plane $\hat{z}$ direction relative to the propagation axis. Using a Cleavage rotation operator:
+\begin{equation}
+  \mathbf{R}_z(\theta) =
+  \begin{pmatrix}
+    \cos\theta & -\sin\theta & 0 \\
+    \sin\theta &  \cos\theta & 0 \\
+    0          &  0          & 1
+  \end{pmatrix},
+\end{equation}
+the permittivity tensor in the waveguide coordinate frame $(x,y,z)$ is given by:
+\begin{equation}
+  \boldsymbol{\varepsilon}_r(\omega;\theta_{\mathrm{ti}})
+  = \mathbf{R}_z(\theta_{\mathrm{ti}})\,
+    \boldsymbol{\varepsilon}_{r,\mathrm{cry}}(\omega)\,
+    \mathbf{R}_z^T(\theta_{\mathrm{ti}}),
+  \label{eq:eps_rotated}
+\end{equation}
+which yields the following components:
+\begin{align}
+  \varepsilon_{xx} &= \varepsilon_x\cos^2\!\theta + \varepsilon_y\sin^2\!\theta, \nonumber\\
+  \varepsilon_{yy} &= \varepsilon_x\sin^2\!\theta + \varepsilon_y\cos^2\!\theta, \nonumber\\
+  \varepsilon_{xy} &= \varepsilon_{yx}
+    = (\varepsilon_x - \varepsilon_y)\sin\!\theta\cos\!\theta, \nonumber\\
+  \varepsilon_{zz} &= \varepsilon_z,
+  \label{eq:eps_components}
+\end{align}
+where $\theta \equiv \theta_{\mathrm{ti}}$. The off-diagonal term $\varepsilon_{xy}$ couples the transverse polarizations and is maximized at $\theta_{\mathrm{ti}} = 45^\circ$.
+
+\subsection{Sellmeier Dispersion Modeling and Biaxial Anisotropy}
+In the principal dielectric frame, the dispersion of the relative permittivity along each principal axis is modeled by a single-pole Sellmeier relation:
+\begin{equation}
+  \varepsilon_j(\lambda) = n_j^2(\lambda) = A_j + \frac{B_j \lambda^2}{\lambda^2 - C_j},
+  \label{eq:sellmeier}
+\end{equation}
+where $A_j$ represents the high-frequency dielectric offset, $B_j$ is the oscillator strength, $C_j$ is the resonance wavelength squared (in $\si{\micro\metre\squared}$), and the wavelength $\lambda$ is in micrometres. The fitted coefficients for monoclinic \ce{NbOCl2} are:
+\begin{align}
+  A_x &= 4.52, & B_x &= 2.10, & C_x &= 0.088\,\si{\micro\metre\squared}, \nonumber \\
+  A_y &= 4.20, & B_y &= 1.85, & C_y &= 0.082\,\si{\micro\metre\squared}, \nonumber \\
+  A_z &= 4.35, & B_z &= 1.98, & C_z &= 0.085\,\si{\micro\metre\squared}.
+  \label{eq:sellmeier_coeffs}
+\end{align}
+These values are fits to bulk dispersion curves~\cite{Guo2023, AbdelraoufReconfigurable2025} (with residuals $\Delta n < 10^{-3}$) and should be re-fit when thin-film ellipsometry data become available. Birefringence is high, with $|n_x - n_y| \approx 0.124$ at 775\,nm.
+
+\subsection{Phase Matching and Characteristic Length Scales}
+The modal phase mismatch for SPDC ($\omega_p = \omega_s + \omega_i$) is defined as:
+\begin{equation}
+  \Delta\beta(\omega_s,\omega_i)
+  = \beta_p(\omega_s+\omega_i) - \beta_s(\omega_s) - \beta_i(\omega_i),
+  \label{eq:delta_beta}
+\end{equation}
+where $\beta_j(\omega) = n_{\mathrm{ef},j}(\omega)\,\omega/c$. At degeneracy ($\omega_s = \omega_i = \omega_p/2$) the crossing condition simplifies to:
+\begin{equation}
+  n_{\mathrm{ef},\mathrm{HO}}(\omega_p) = n_{\mathrm{ef},00}(\tfrac{\omega_p}{2}),
+  \label{eq:degenerate_crossing}
+\end{equation}
+where HO denotes the higher-order pump mode ($\mathrm{TE}_{10}$) and 00 denotes the fundamental mode ($\mathrm{TE}_{00}$). Taylor expansion yields:
+\begin{equation}
+  \Delta\beta(\delta\omega) \approx \Delta\beta_0 + (\beta_{1,p} - \beta_{1,s})\,\delta\omega + \tfrac{1}{2}\,\beta_{2,\mathrm{ef}}\,\delta\omega^2,
+  \label{eq:delta_beta_taylor}
+\end{equation}
+where $\beta_{1,j} = \partial\beta_j/\partial\omega$ are inverse group velocities, $\text{GVM} \equiv \beta_{1,p} - \beta_{1,s}$ is the group-velocity mismatch, and $\beta_{2,\mathrm{ef}}$ is the effective group velocity dispersion. Four characteristic interaction lengths govern the device physics:
+\begin{align}
+  L_{\mathrm{PM}} &= \frac{\pi}{|\Delta\beta_0|}, &
+  L_{\mathrm{GVM}} &= \frac{1}{|GVM|\,\Delta\omega_p}, \nonumber \\
+  L_{\mathrm{GVD}} &= \sqrt{\frac{2}{|\beta_{2,\mathrm{ef}}|\,\Delta\omega_p^2}}, &
+  L_{\mathrm{los}} &= \frac{1}{\alpha_{\mathrm{mod}}},
+  \label{eq:length_scales}
+\end{align}
+where $\Delta\omega_p$ is the pump bandwidth and the modal attenuation coefficient is:
+\begin{equation}
+  \alpha_{\mathrm{mod}}
+  = \frac{k_0}{\mathrm{Re}(\beta)}\,
+    \frac{
+      \displaystyle\iint \mathrm{Im}(\boldsymbol{\varepsilon}_r)\,|\mathbf{E}|^2\,dA
+    }{
+      \tfrac{1}{2}\displaystyle\iint
+      \mathrm{Re}(\mathbf{E}\times\mathbf{H}^*)\cdot\hat{z}\,dA
+    }.
+  \label{eq:alpha_modal}
+\end{equation}
+
+\subsection{Vectorial Helmholtz Mode Formulations}
+For a guided mode propagating as $\mathbf{E}_0(x,y)\,e^{i\beta z - i\omega t}$, the source-free curl equations yield the coupled transverse Helmholtz system:
+\begin{equation}
+  \frac{\partial^2 E_y}{\partial x\partial y} - \frac{\partial^2 E_x}{\partial y^2} + i\beta\frac{\partial E_z}{\partial x} + \beta^2 E_x - k_0^2(\varepsilon_{xx}E_x + \varepsilon_{xy}E_y) = 0,
+  \label{eq:helm_x}
+\end{equation}
+\begin{equation}
+  \frac{\partial^2 E_x}{\partial x\partial y} - \frac{\partial^2 E_y}{\partial x^2} + i\beta\frac{\partial E_z}{\partial y} + \beta^2 E_y - k_0^2(\varepsilon_{yx}E_x + \varepsilon_{yy}E_y) = 0,
+  \label{eq:helm_y}
+\end{equation}
+\begin{equation}
+  -\frac{\partial^2 E_z}{\partial x^2} - \frac{\partial^2 E_z}{\partial y^2} + i\beta\Bigl(\frac{\partial E_x}{\partial x} + \frac{\partial E_y}{\partial y}\Bigr) - k_0^2\varepsilon_{zz}E_z = 0,
+  \label{eq:helm_z}
+\end{equation}
+where $k_0 = \omega/c$. The off-diagonal relative permittivity component $\varepsilon_{xy}$ couples the $x$- and $y$-polarized fields, which invalidates scalar or semi-vectorial approximations.
+
+\subsection{Classical and Quantum Coupled-Wave Propagation}
+Along the propagation coordinate $z$, the envelopes $A_j(z)$ evolve according to:
+\begin{align}
+  \frac{dA_p}{dz} &= -\frac{\alpha_p}{2}A_p + i \kappa_p\,A_s A_i\,e^{i\Delta\beta z}, \label{eq:gnlse_p} \\
+  \frac{dA_s}{dz} &= -\frac{\alpha_s}{2}A_s + i \kappa_s\,A_p A_i^*\,e^{-i\Delta\beta z}, \label{eq:gnlse_s} \\
+  \frac{dA_i}{dz} &= -\frac{\alpha_i}{2}A_i + i \kappa_i\,A_p A_s^*\,e^{-i\Delta\beta z}, \label{eq:gnlse_i}
+\end{align}
+where the mode-coupling coefficients are:
+\begin{equation}
+  \kappa_j = \frac{\omega_j \varepsilon_0\,d_{22}}{4}\,\left| \iint \tilde{E}_{p,y}^* \tilde{E}_{s,y} \tilde{E}_{i,y} \, dA \right|,
+  \label{eq:coupling_coeff}
+\end{equation}
+with Poynting-normalized fields $\tilde{\mathbf{E}}_j(x,y)$ such that $N_j = \frac{n_{\mathrm{eff},j}}{2 Z_0} \iint |\mathbf{E}_{j,t}|^2 \, dA = 1$. The spatial overlap integral $\Gamma$ (in $\mathrm{m}^{-2}$) is:
+\begin{equation}
+  \Gamma = \frac{\left| \iint_{\text{Core}} (E_{\text{FH},\text{eff}}^*)^2 E_{\text{SH},\text{eff}} \, dx dy \right|^2}{\left( \iint_{\text{all}} |\mathbf{E}_{\text{FH}}|^2 \, dx dy \right)^2 \iint_{\text{all}} |\mathbf{E}_{\text{SH}}|^2 \, dx dy },
+  \label{eq:Gamma_integral}
+\end{equation}
+where $E_{j,\text{eff}} = (-E_{j,x} + E_{j,y})/\sqrt{2}$ for $\theta_{\text{ti}} = 45^\circ$.
+
+For a phase-matched waveguide, the normalized Type-I second-harmonic generation (SHG) conversion efficiency is:
+\begin{equation}
+  \frac{P_{\text{SH}}}{P_{\text{FH}}^2 L^2} = \frac{8 \pi^2}{\epsilon_0 c n_{\text{eff}}^3 \lambda^2} d_{\text{eff}}^2 \Gamma \operatorname{sinc}^2\left(\frac{\Delta\beta L}{2}\right),
+  \label{eq:shg_efficiency}
+\end{equation}
+where $d_{\text{eff}} = d_{22}/\sqrt{2}$. In a normal (unmatched) waveguide, the large phase mismatch ($\Delta\beta > 10^5\,\mathrm{rad/m}$) clamps the generated second-harmonic power to a negligible value, whereas modal phase matching ($\Delta\beta=0$) allows quadratic growth proportional to $L^2$.
+
+The quantum coupled-wave equations (qCWE) govern the spatial evolution of the mean photon numbers $\langle\hat{n}_s\rangle$, $\langle\hat{n}_i\rangle$ and the complex two-photon correlation moment $M = M_R + iM_I = \langle\hat{a}_s\hat{a}_i\rangle$:
+\begin{align}
+  \frac{d\langle\hat{n}_s\rangle}{dz} &= -\alpha_s\langle\hat{n}_s\rangle + 2 \kappa_s \bigl(M_I\cos\Delta\beta z - M_R\sin\Delta\beta z\bigr), \label{eq:qcwe_ns} \\
+  \frac{d\langle\hat{n}_i\rangle}{dz} &= -\alpha_i\langle\hat{n}_i\rangle + 2 \kappa_i \bigl(M_I\cos\Delta\beta z - M_R\sin\Delta\beta z\bigr), \label{eq:qcwe_ni} \\
+  \frac{dM_R}{dz} &= -\tfrac{\alpha_s+\alpha_i}{2}M_R - \kappa_p\sin\Delta\beta z\,\bigl(\langle\hat{n}_s\rangle+\langle\hat{n}_i\rangle+1\bigr), \label{eq:qcwe_mr} \\
+  \frac{dM_I}{dz} &= -\tfrac{\alpha_s+\alpha_i}{2}M_I + \kappa_p\cos\Delta\beta z\,\bigl(\langle\hat{n}_s\rangle+\langle\hat{n}_i\rangle+1\bigr). \label{eq:qcwe_mi}
+\end{align}
+The $+1$ vacuum term in the correlation equations acts as the vacuum noise seed that drives spontaneous parametric generation from a pure vacuum state.
+
+The joint spectral state is characterized by the Joint Spectral Amplitude (JSA) $f(\omega_s, \omega_i)$ and Schmidt decomposition:
+\begin{align}
+  f(\omega_s, \omega_i) &= \alpha(\omega_s, \omega_i)\Phi(\omega_s, \omega_i), \label{eq:jsa_formula_stated} \\
+  \Phi(\omega_s, \omega_i) &= \int_0^L e^{-\bar{\alpha}(z)/2} e^{i\Delta\beta(\omega_s,\omega_i)z}\,dz, \label{eq:pmf_formula_stated} \\
+  f(\omega_s, \omega_i) &= \sum_k \sqrt{\lambda_k} \phi_k(\omega_s) \psi_k(\omega_i), \label{eq:schmidt_decomp}
+\end{align}
+where $\bar{\alpha}(z) = \alpha_p z + (\alpha_s + \alpha_i)(L-z)$, and $\lambda_k$ are the normalized Schmidt eigenvalues ($\sum_k \lambda_k = 1$). The joint spectral purity $P$ is:
+\begin{equation}
+  P = \sum_k \lambda_k^2 = \frac{1}{K},
+  \label{eq:purity_formula}
+\end{equation}
+where $K$ is the Schmidt number.
+
+To model the quantum emission characteristics under realistic detector constraints, we define the absolute pair generation rate (PGR) and coincidence-to-accidental ratio (CAR). The physical nonlinear coupling overlap $\Theta$ in units of $\mathrm{m}^{-1}$ is given by:
+\begin{equation}
+  \Theta = \frac{\Gamma}{\sqrt{A_{\mathrm{core}}}},
+  \label{eq:theta_def}
+\end{equation}
+where $\Gamma$ is the dimensionless overlap integral (Eq.~\ref{eq:Gamma_integral}) and $A_{\mathrm{core}} = dx dy$ is the spatial grid cell area. The absolute spectral pair generation rate density $\eta_{\mathrm{pair}}$ (in pairs/s/W/Hz) is:
+\begin{equation}
+  \begin{aligned}
+    \eta_{\mathrm{pair}} ={} & \frac{\mu_0 \omega_s^2 d_{22}^2 \Theta^2}{4 c \cdot n_{\text{eff},p} n_{\text{eff},s} n_{\text{eff},i}} \\
+    & \times \left| \int_0^L e^{-\bar{\alpha}(z)/2} e^{i\Delta\beta z}\,dz \right|^2.
+  \end{aligned}
+  \label{eq:pgr_spectral}
+\end{equation}
+Integrating over the collection bandwidth $B$ (set to $5000\,\mathrm{GHz}$) and scaling by the average pump power $P_{\mathrm{pump}}$, the total generated PGR (in cps) is:
+\begin{equation}
+  \mathrm{PGR} = \eta_{\mathrm{pair}} \cdot P_{\mathrm{pump}} \cdot B.
+  \label{eq:pgr_total}
+\end{equation}
+
+The mean photon pair number per pulse is $\mu = \mathrm{PGR} / f_{\mathrm{rep}}$, where $f_{\mathrm{rep}} = 80\,\mathrm{MHz}$ is the laser repetition rate. Under a limited physical model for detector noise, we incorporate channel efficiencies $\eta_s = \eta_i = 0.1$ and a dark count probability per pulse $p_{\mathrm{dark}} = 1.2\times10^{-4}$. The coincidence probability $N_c$ and accidental coincidence probability $N_a$ per pulse are:
+\begin{align}
+  N_c &= \mu \eta_s \eta_i, \label{eq:nc_pulse} \\
+  N_a &= (\mu \eta_s + p_{\mathrm{dark}})(\mu \eta_i + p_{\mathrm{dark}}). \label{eq:na_pulse}
+\end{align}
+The coincidence-to-accidental ratio is then given by:
+\begin{equation}
+  \mathrm{CAR} = \frac{N_c}{N_a}.
+  \label{eq:car_ratio}
+\end{equation}
+
+The heralded second-order correlation $g^{(2)}_H(0)$ in the low-squeezing limit is:
+\begin{equation}
+  g^{(2)}_H(0) = 2\mu P,
+  \label{eq:g2_heralded_noise}
+\end{equation}
+where $P$ is the JSA spectral purity and $K=1/P$ is the Schmidt number. This result follows from the fact that heralding suppresses multi-photon events by a factor of $1/K$: the probability of detecting two signal photons given one herald click scales as $\mu/K = \mu P$ (two distinguishable pairs, each with probability $\mu$, divided by $K$ modes). The factor of 2 accounts for both orderings. In the degenerate-mode configuration analysed here, $P=0.122$ and $K=8.20$, so $g^{(2)}_H(0)=2\mu\times0.122$, which increases linearly with mean pair number $\mu$ and confirms that multi-pair noise grows in proportion to pump power. Dark-count contamination is negligible when $\mu\eta_i \gg p_{\mathrm{dark}}$, i.e.\ $\mu \gg 1.2\times10^{-3}$, which holds throughout the plotted pump range.
+Under propagation loss, the survival probability is $\eta_c = e^{-\alpha_{\mathrm{mod}} L}$, and the facet heralding efficiency is:
+\begin{equation}
+  \eta_h = e^{-\alpha_i L} \cdot P.
+  \label{eq:heralding_efficiency_purity}
+\end{equation}
+These performance formulations provide the mathematical foundation for evaluating the quality of the biphoton states predicted by the neural surrogate model.
+
+
+=== SECTION: methods ===
+
+\section{Physics-Informed Deep Learning Methodology}
+\label{sec:methods}
+
+\subsection{Audited FDE Dataset}
+
+The training database is generated with a full-vectorial finite-difference eigenmode
+(FDE) solver at the pump wavelength $\lambda_p=775\,\mathrm{nm}$ and the degenerate
+signal/idler wavelength $\lambda_{s,i}=1550\,\mathrm{nm}$~\cite{MaBenchmark2022,
+Tang2020}. The raw sweep spans
+$w,h \in [100,1000]\,\mathrm{nm}$ on a $10\times10$ grid; after target-mode auditing,
+the retained paired data occupy $w,h \in [200,1000]\,\mathrm{nm}$. For each geometry, the solver attempts the first
+six modes at both wavelengths and exports complex effective indices, group indices,
+and six-component vector field profiles on a uniform $128\times128$ grid.
+
+The final supervised set is intentionally strict. We use the 775\,nm mode-5 pump
+target and the 1550\,nm mode-1 signal/idler target only when both entries are finite,
+guided, and accompanied by nonzero vector fields. In the index tables, the 30 rejected
+geometries comprise 28 cases where both target modes are non-finite and 2 cases where
+only the 1550\,nm signal target is non-finite; no rejected target pair in the current
+tables fails solely because of the guided-mask flag. This leaves 70 paired geometries,
+or 140 single-mode samples for transverse training. The same pairing is used in
+Stage~2 so that the nonlinear coupling $\Gamma$ and phase mismatch are always computed from
+fields belonging to one physical cross-section.
+
+Coordinates, dimensions, and wavelengths are normalized before entering the network:
+\begin{align}
+  \tilde{x} &= x / 100\,\mathrm{nm}, &
+  \tilde{y} &= y / 100\,\mathrm{nm}, \nonumber \\
+  \tilde{w} &= w / 1000\,\mathrm{nm}, &
+  \tilde{h} &= h / 1000\,\mathrm{nm}, \nonumber \\
+  \tilde{\lambda} &= \lambda / 775\,\mathrm{nm}.
+  \label{eq:nondim}
+\end{align}
+The spatial coordinate pair $\mathbf{r}=(\tilde{x},\tilde{y})$ is lifted by a fixed
+random Fourier feature embedding,
+\begin{equation}
+  \boldsymbol{\gamma}(\mathbf{r})
+  = \frac{1}{\sqrt{D}}\left[\sin(\mathbf{B}\mathbf{r}),\cos(\mathbf{B}\mathbf{r})\right],
+  \label{eq:rff}
+\end{equation}
+with $D=256$ and Gaussian projection bandwidth $\sigma=10$. This embedding improves
+the representation of sharp modal features near dielectric interfaces.
+
+\subsection{Neural Surrogate Architecture}
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/fig_architecture.png}
+  \caption{\textbf{Master schematic of the NanoPhotoNet--MPM workflow.} Waveguide geometry, coordinate grid, wavelength, mode index, and polarization labels used as surrogate inputs. Stage~1 transverse operator surrogate, where branch and trunk networks synthesize six-component modal fields and predict the corresponding effective index. Deterministic physics post-processing layer that converts modal outputs and material parameters into phase-mismatch and coupling inputs for longitudinal propagation. Stage~2 seeded coupled-wave propagator for the classical field envelopes $A_p(z)$, $A_s(z)$, and $A_i(z)$ under specified initial conditions and propagation losses. This fixed architecture figure defines the computational workflow; the following master figures audit the physical validity, loss budget, phase matching, purity limits, and fabrication sensitivity.}
+  \label{fig:architecture}
+\end{figure*}
+
+We configure the sequential layers and audit the parameter counts of the NanoPhotoNet--MPM surrogate modules. Table~\ref{tab:model_specs} reports the sequential configuration and parameter count of the NanoPhotoNet--MPM surrogate modules. In the surrogate, $\Gamma$ denotes the dimensionless nonlinear modal overlap integral computed from the transverse field profiles (Eq.~\ref{eq:Gamma_integral}), while $\kappa_j$ (implemented as $K_j$ in Eq.~\ref{eq:coupling_coeff}) is the mode-coupling coefficient that enters the coupled-wave equations.
+
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Neural surrogate architectural specifications.} $\Gamma$~=~nonlinear modal overlap integral; $\kappa$~=~mode-coupling coefficient entering the CWE/qCWE propagators.}
+\label{tab:model_specs}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{7pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{3.2cm}Xccr}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Layer type} & \textbf{Configuration / Activations} & \textbf{Input shape} & \textbf{Output shape} & \textbf{Parameters} \\
+\midrule
+\multicolumn{5}{l}{\textit{Stage 1: EigenmodeDeepONet (Transverse Supervised Solver)}} \\
+\midrule
+Branch input and MLP & 3$\times$[Linear+LN+GELU] & (B, 5) & (B, 256) & 134,656 \\
+\rowcolor{gray!5}
+Branch projection & Linear, outputs $6P$ synthesis coefficients & (B, 256) & (B, 768) & 197,376 \\
+Branch index head & Linear+LN+GELU+Linear $\to\hat{n}_{\mathrm{eff}}$ & (B, 256) & (B, 1) & 16,641 \\
+\rowcolor{gray!5}
+Trunk input and RFF & Frozen RFF, $\sigma{=}10$, $D{=}512$ & (B, 2) & (B, 512) & 0 \\
+Trunk MLP & 3$\times$[Linear+LN+GELU] $\to$ basis $\mathbf{v}(\mathbf{r})$ & (B, 512) & (B, 128) & 593,280 \\
+\rowcolor{gray!5}
+Branch-Trunk synthesis & Dot-product $\hat{E}_q{=}\mathbf{u}_q{\cdot}\mathbf{v}$ & (B, 768) $\times$ (B, 128) & (B, 6) & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Physics Post-Processing (Deterministic Interface)}} \\
+\midrule
+\rowcolor{gray!5}
+Physics post-proc. & Analytic overlap $\Gamma$, mismatch $\Delta\beta$ & fields, $n_{\mathrm{eff}}$ & $\Gamma, \Delta\beta$ & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Stage 2: Combined qCWE-PINN (Longitudinal Propagator, Classical + Quantum heads)}} \\
+\midrule
+State input & $(\Gamma,\Delta\beta,\alpha_p,\alpha_s,\alpha_i,A^0_p,A^0_s,A^0_i,z)$ + sin/cos encodings & (B, 9) & (B, 15) & 0 \\
+\rowcolor{gray!5}
+Shared trunk & Linear$\to$SiLU + 3$\times$ResBlock[SiLU] & (B, 15) & (B, 256) & 398,848 \\
+Classical CWE head & Linear+SiLU+Linear $+$ analytic-IC gate (predicts $A_p,A_s,A_i$) & (B, 256) & (B, 6) & 67,334 \\
+\rowcolor{gray!5}
+Quantum qCWE head & Linear+SiLU+Linear $+$ $\kappa^2 z^2$ scaling (predicts $\langle\hat{n}_s\rangle, \langle\hat{n}_i\rangle, \mathrm{Re}\,M, \mathrm{Im}\,M$) & (B, 256) & (B, 4) & 66,820 \\
+\midrule
+\rowcolor{navyblue!5}
+\multicolumn{3}{l}{\textbf{Total trainable parameters}} & \multicolumn{2}{r}{\textbf{1,474,955}} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/fig_dispersion.png}
+  \caption{\textbf{Anisotropic optical response, modal phase-matching landscape, and neural surrogate training convergence.}
+    (a)~Principal refractive indices $n_x$, $n_y$, $n_z$ of monoclinic \ce{NbOCl2} alongside Sellmeier dispersion model samples.
+    (b)~Effective-index crossing cut at the design height ($h = 500.0\,\mathrm{nm}$), comparing the physics-informed model (PINN, solid lines) and standard data-driven baseline (DNN, dashed lines) against FDE training targets.
+    (c)~Phase-mismatch landscape $\Delta\beta(w,h)$ over the audited design grid, showing the zero-crossing curve.
+    (d)~Effective-index parity plot comparing PINN and data-driven DNN predictions against FDE data targets.
+    (e)~Stage~1 (transverse solver) training and validation loss convergence histories (normalized) for the total loss, effective index, field profile, and modal overlap terms.
+    (f)~Stage~2 (longitudinal propagator) training and validation loss convergence for the total, classical RK4 reference ($\mathcal{L}_{\mathrm{RK4}}$), classical CWE residual ($\mathcal{L}_{\mathrm{CWE}}$), quantum RK4 reference ($\mathcal{L}_{\mathrm{qRK4}}$), and quantum qCWE residual ($\mathcal{L}_{\mathrm{qCWE}}$) terms.}
+  \label{fig:dispersion}
+\end{figure*}
+
+As illustrated in the schematic framework in Fig.~\ref{fig:architecture}, NanoPhotoNet--MPM contains two main modules. The transverse module is an EigenmodeDeepONet that maps $\mathbf{p}=(\tilde{w},\tilde{h},\tilde{\lambda},m_{\mathrm{idx}},p_{\mathrm{TE}})$ and $\mathbf{r}$ to the six field components and the effective index. Its branch network produces component-wise synthesis coefficients,
+\begin{equation}
+  \mathbf{u}(\mathbf{p}) \in \mathbb{R}^{6\times P}, \qquad P=128,
+  \label{eq:branch_net}
+\end{equation}
+and its trunk network produces spatial basis functions
+\begin{equation}
+  \mathbf{v}(\mathbf{r}) \in \mathbb{R}^{P}.
+  \label{eq:trunk_net}
+\end{equation}
+The field is synthesized by the DeepONet dot product
+\begin{equation}
+  \hat{E}_q(x,y) = \sum_{k=1}^{P} u_{q,k}(\mathbf{p})v_k(\mathbf{r}),
+  \qquad q\in\{1,\ldots,6\}.
+  \label{eq:dot_synthesis}
+\end{equation}
+A parallel index head predicts $\hat{n}_{\mathrm{eff}}$ from the branch features. A deterministic physics post-processing layer then computes the nonlinear modal overlap integral $\Gamma$ (Eq.~\ref{eq:Gamma_integral}) and the phase mismatch $\Delta\beta$ analytically from the predicted fields and effective indices. These serve as the seeding parameters for the longitudinal propagator.
+
+The longitudinal module is a Combined qCWE-PINN with two output heads sharing a single trunk. Its input state encodes $(\Gamma,\Delta\beta,\alpha_p,\alpha_s,\alpha_i,A_p^0,A_s^0,A_i^0,z)$ augmented with sinusoidal $z$-encodings and phase-matching encodings $\sin(\Delta\beta z)$, $\cos(\Delta\beta z)$, which inject explicit phase information for sharp oscillatory dynamics. The \emph{classical CWE head} predicts the real and imaginary parts of the field envelopes $(A_p,A_s,A_i)$; the analytic lossy initial-value solution is used as a hard gate so that $z=0$ initial conditions are satisfied by construction. We emphasize that because the coupled-wave equations are classical and deterministic, they do not include a quantum vacuum fluctuation term. Consequently, with zero initial signal/idler seed, the output fields remain exactly zero. We therefore initialize the solver with a classical seed amplitude of $10^{-6}$ and treat the simulated longitudinal field envelopes as classical propagation estimates rather than absolute quantum pair-generation rates. The \emph{quantum qCWE head} predicts the mean photon numbers $\langle\hat{n}_s\rangle$, $\langle\hat{n}_i\rangle$ and the complex two-photon correlation moment $M = \langle\hat{a}_s\hat{a}_i\rangle = M_R + iM_I$, with outputs scaled by $\kappa^2 z^2$ and $\kappa z$ respectively to enforce the correct perturbative growth behaviour at small $z$.
+The trunk basis $\mathbf{v}(\mathbf{r})$ is shared across all six output components, with component differences entering through six separate branch-coefficient vectors $\mathbf{u}_{q}(\mathbf{p})$. Layer normalization is used throughout instead of batch normalization because the retained dataset contains only 70 paired geometries, avoiding dependence on noisy mini-batch statistics. The larger trunk parameter count reflects the need to represent sharp transverse spatial basis functions, while the branch network supplies the geometry-conditioned synthesis coefficients.
+
+\subsection{Training Objectives}
+\label{subsec:loss}
+
+Stage~1 trains only the transverse solver. The effective-index target is supervised by the mean squared error over all $N_{\mathrm{data}}$ samples:
+\begin{equation}
+  \mathcal{L}_{n_{\mathrm{eff}}}
+  = \frac{1}{N_{\mathrm{data}}} \sum_{i=1}^{N_{\mathrm{data}}} \left| \hat{n}_{\mathrm{eff}}^{(i)} - n_{\mathrm{eff}}^{\mathrm{FDE},(i)} \right|^2.
+  \label{eq:loss_neff}
+\end{equation}
+The field loss $\mathcal{L}_{\mathrm{data}}$ combines a weighted pixel-wise mean squared error with magnitude-based and signed-vector modal overlap penalties, all averaged over the $N_{\mathrm{data}}$ samples:
+\begin{equation}
+  \mathcal{L}_{\mathrm{data}}
+  = \mathcal{L}_{n_{\mathrm{eff}}}
+  + \mathcal{L}_{\mathrm{wfield}}
+  + \mathcal{L}_{\mathrm{mag\,ov}}
+  + \mathcal{L}_{\mathrm{vec\,ov}},
+  \label{eq:loss_data}
+\end{equation}
+where $\mathcal{L}_{\mathrm{wfield}}$, $\mathcal{L}_{\mathrm{mag\,ov}}$, and $\mathcal{L}_{\mathrm{vec\,ov}}$ denote the weighted field error, the magnitude-based overlap, and the signed vectorial overlap metrics, respectively.
+Boundary and wave equation constraints are imposed via penalty terms:
+\begin{equation}
+  \mathcal{L}_{\mathrm{BC}}
+  = \frac{1}{N_{\mathrm{data}}} \sum_{i=1}^{N_{\mathrm{data}}} \oint_{\partial \Omega}
+  \left| \hat{\mathbf{E}}^{(i)} \right|^2 dl,
+  \label{eq:loss_bc}
+\end{equation}
+and the spatial Helmholtz residual is evaluated over the grid collocation points:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{Helm}}
+    = \frac{1}{N_{\mathrm{data}}} \sum_{i=1}^{N_{\mathrm{data}}} \frac{1}{N_r} \sum_{j=1}^{N_r} & \left| \nabla \times \nabla \times \hat{\mathbf{E}}^{(i)}(\mathbf{r}_j) \right. \\
+    & \left. {} - k_0^2 \boldsymbol{\varepsilon}^{(i)}(\mathbf{r}_j) \hat{\mathbf{E}}^{(i)}(\mathbf{r}_j) \right|^2.
+  \end{aligned}
+  \label{eq:loss_helm}
+\end{equation}
+The total Stage~1 objective function combines these terms with fixed hyperparameters:
+\begin{equation}
+  \begin{aligned}
+  \mathcal{L}_{\mathrm{Stage\,1}}={}&
+  \lambda_{n} \mathcal{L}_{n_{\mathrm{eff}}}
+  +\lambda_{\mathrm{wf}} \mathcal{L}_{\mathrm{wfield}} \\
+  &+\lambda_{\mathrm{mag}} \mathcal{L}_{\mathrm{mag,ov}}
+  +\lambda_{\mathrm{vec}} \mathcal{L}_{\mathrm{vec,ov}} \\
+  &+\lambda_{\mathrm{BC}} \mathcal{L}_{\mathrm{BC}}
+  +\lambda_{\mathrm{Helm}} \mathcal{L}_{\mathrm{Helm}}.
+  \end{aligned}
+  \label{eq:loss_stage1}
+\end{equation}
+
+Stage~2 freezes the transverse solver and trains the propagator on paired pump--signal geometries. The physics residual losses are evaluated against the CWE and qCWE systems already stated in Section~\ref{sec:physics} (Eqs.~\ref{eq:gnlse_p}--\ref{eq:gnlse_i} and \ref{eq:qcwe_ns}--\ref{eq:qcwe_mi}). The CWE residual loss is:
+\begin{equation}
+  \mathcal{L}_{\mathrm{CWE}}
+  = \frac{1}{N_z}\sum_{k=1}^{N_z} \left( |\mathcal{R}_p(z_k)|^2 + |\mathcal{R}_s(z_k)|^2 + |\mathcal{R}_i(z_k)|^2 \right),
+  \label{eq:loss_cwe_loss}
+\end{equation}
+where the residuals $\mathcal{R}_j(z)$ are defined by moving the right-hand side of Eqs.~\ref{eq:gnlse_p}--\ref{eq:gnlse_i} to the left-hand side. The boundary condition is monitored by the initial condition loss:
+\begin{equation}
+  \mathcal{L}_{\mathrm{IC}}
+  = \sum_{j\in\{p,s,i\}}\left|\hat{A}_j(0)-A_j^0\right|^2.
+  \label{eq:loss_ic_pinn}
+\end{equation}
+The quantum qCWE residual loss is defined in the same flow:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{qCWE}}
+    = \frac{1}{N_z}\sum_{k=1}^{N_z}\Bigl(
+      &|\mathcal{R}_{n_s}(z_k)|^2 + |\mathcal{R}_{n_i}(z_k)|^2 \\
+      &+ |\mathcal{R}_{M_R}(z_k)|^2 + |\mathcal{R}_{M_I}(z_k)|^2
+    \Bigr),
+  \end{aligned}
+  \label{eq:loss_qcwe}
+\end{equation}
+where each residual $\mathcal{R}_{\bullet}(z_k)$ is computed from the mismatch in Eqs.~\ref{eq:qcwe_ns}--\ref{eq:qcwe_mi}. The classical propagator head is supervised by the classical RK4 reference solution $\mathcal{L}_{\mathrm{RK4}}$, while the quantum propagator head is supervised by the quantum RK4 reference solution $\mathcal{L}_{\mathrm{qRK4}}$.
+
+The total Stage~2 training loss is:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{Stage\,2}} ={} & \lambda_{\mathrm{CWE}} \mathcal{L}_{\mathrm{CWE}} + \lambda_{\mathrm{IC}} \mathcal{L}_{\mathrm{IC}} + \lambda_{\mathrm{RK4}} \mathcal{L}_{\mathrm{RK4}} \\
+    & + \lambda_{\mathrm{qRK4}} \mathcal{L}_{\mathrm{qRK4}} + \lambda_{\mathrm{qCWE}} \mathcal{L}_{\mathrm{qCWE}},
+  \end{aligned}
+  \label{eq:loss_stage2}
+\end{equation}
+with initialisation defaults $\lambda_{\mathrm{CWE}}=0.2$, $\lambda_{\mathrm{IC}}=10$, $\lambda_{\mathrm{RK4}}=1$, $\lambda_{\mathrm{qRK4}}=1$, and $\lambda_{\mathrm{qCWE}}=0.1$. All weights are dynamically adjusted during training by Neural Tangent Kernel (NTK)-based gradient balancing, which rescales each component proportionally to $\mathrm{Tr}(\mathbf{K}_{\mathrm{ref}})/\mathrm{Tr}(\mathbf{K}_{j})$ so that no single loss term dominates the optimisation landscape.
+Because $\mathcal{L}_{\mathrm{RK4}}$ is also the dominant Stage~2 training target, it
+is not treated as independent validation of the propagator. It verifies consistency
+with the reference ODE integrator over the sampled $(\Gamma,\Delta\beta,\alpha)$ range.
+Out-of-distribution propagation tests remain required before using the neural
+propagator as a stand-alone replacement for RK4.
+
+We conducted a full data-only ablation study by retraining the transverse solver with $\lambda_{\mathrm{Helm}}=0$ and comparing it to the physics-informed model ($\lambda_{\mathrm{Helm}}=0.01$). This ablation study (detailed in Section~\ref{sec:results}) confirms that the physics regularizer is necessary to enforce boundary conditions and suppress unphysical spatial oscillations in the field reconstructions, without compromising index-prediction accuracy. Below 0.003 the Helmholtz residual contributes negligible gradients to the optimizer and the learned field profiles develop unphysical oscillations at the waveguide boundary; above 0.03 the physics term dominates early-epoch updates and delays index convergence by approximately 20\% more epochs. The remaining Stage~1 weights ($\lambda_n=100$, $\lambda_{\mathrm{wf}}=20$, etc.) were calibrated by loss-magnitude matching at initialization so that each component contributes a comparable gradient norm at the start of training. Thus, the physics residual term acts as a crucial spatial regularizer that guides the optimization toward physically valid solutions.
+
+
+
+
+
+The stability of the training process is monitored via the learning curves of both stages of the surrogate framework. As shown in Fig.~\ref{fig:dispersion}(e),(f), the transverse solver (Stage 1) and the longitudinal propagator (Stage 2) exhibit stable validation error convergence. The index and profile losses decrease smoothly, demonstrating that the network successfully minimizes supervised errors alongside physical boundary and Helmholtz terms. A detailed sensitivity analysis of boundary errors with respect to waveguide dimensions confirms the stability of this approach.
+
+\subsection{Post-Training Geometry Optimization}
+\label{sec:methods_opt}
+
+After training, the surrogate is embedded in a genetic optimizer to search for optimal waveguide cross-sections. For a fixed mode combination and propagation length $L = 5.0\,\mathrm{mm}$, the continuous genetic algorithm (GA) search over waveguide dimensions $(w, h)$ is executed by minimizing a scalar fitness cost function:
+\begin{equation}
+\begin{aligned}
+  \min_{w, h} \quad & \mathcal{F}_{\mathrm{op}}(w, h) \\
+  \text{s.t.} \quad & w \in [100.0, 1000.0]\,\mathrm{nm}, \\
+  & h \in [100.0, 1000.0]\,\mathrm{nm},
+\end{aligned}
+  \label{eq:loss_opt}
+\end{equation}
+where the scalar fitness cost is defined log-arithmically to balance the scale mismatch between phase matching and quantum correlation metrics:
+\begin{equation}
+  \mathcal{F}_{\mathrm{op}}(w, h) = \frac{|\Delta\beta(w, h)|}{200} - 0.6 \log_{10}\eta_h - 0.4 \log_{10}\frac{\mathrm{CAR}}{10^5},
+  \label{eq:scalar_cost}
+\end{equation}
+where the heralding efficiency $\eta_h$ and coincidence-to-accidental ratio (CAR) are predicted by the quantum CombinedPINN propagator at $L = 5\,\mathrm{mm}$ under classical seed propagation conditions. Minimizing $\mathcal{F}_{\mathrm{op}}$ simultaneously drives the phase mismatch to zero while maximizing the heralding efficiency and CAR. This optimizer is used as an exploratory controller, while all phase-matching and JSA claims are re-evaluated from the trained physical model. The weights in Eq.~\eqref{eq:scalar_cost} have not been exhaustively ablated; therefore the optimizer output is reported as a model-derived phase-matching hypothesis, not as a certified global optimum. The continuous genetic algorithm (GA) configuration employs a population size of 30 candidates evolved over 20 generations within the search domain $w,h \in [100, 1000]\,\mathrm{nm}$ (clipped to bounds after mutation). We use elitism to retain the top 15\% of candidates (minimum of 2) in each generation, three-candidate tournament parent selection based on sorted fitness ranks, arithmetic crossover interpolation between selected parents, and a mutation probability of 0.20 using Gaussian perturbation with standard deviation $\sigma_w = \sigma_h = 35\,\mathrm{nm}$.
+
+
+=== SECTION: results ===
+
+\section{Computational Results and Framework Verification}
+\label{sec:results}
+
+The results are reported with a strict separation between data supervision and design
+inference. The FDE database is used to train and benchmark the transverse neural
+eigensolver; the phase-matched geometry, tolerance curves, length response, and JSA
+quantities are then evaluated from the trained neural framework. The FDE database
+configurations and audited training statistics are detailed in Section~\ref{sec:methods}.
+This separate dataset audit prevents the paper-level design claim from being a direct
+lookup of the FDE table.
+
+
+\subsection{Model-Derived Phase Matching}
+
+The trained model predicts a degenerate modal phase-matching point at
+\begin{align}
+  w_{\Delta\beta=0} &= 283.13\,\mathrm{nm}, \nonumber \\
+  h_{\Delta\beta=0} &= 500.00\,\mathrm{nm},
+\end{align}
+where the phase mismatch is $|\Delta\beta| = 1.0\,\mathrm{rad/m}$ and the modal coupling is $\Gamma = 0.079$. This phase-matched geometry serves as our degenerate design hypothesis.
+
+The predicted degenerate phase-matching point ($w=283.13\,\mathrm{nm}, h=500.00\,\mathrm{nm}$) lies inside our audited grid bounds ($w,h \in [200, 1000]\,\mathrm{nm}$). This geometry is well-guided and free of substrate leakage. However, the continuous zero should be treated as a model-derived design hypothesis that requires off-grid FDE solve validation before manufacturing. The current index audit gives a 95th-percentile absolute effective-index error of $9.57 \times 10^{-3}$ and a maximum error of $3.03 \times 10^{-2}$ across the paired targets. At degeneracy the pump and signal terms enter the phase mismatch $\Delta\beta$ with equal coefficients, so a worst-sign 95th-percentile differential index error corresponds to a phase-mismatch uncertainty of order $1.55 \times 10^5\,\mathrm{rad/m}$. This is larger than the residual mismatch at the model crossing and reinforces that an off-grid FDE calculation is required before the crossing is certified.
+
+The model-predicted effective-index crossing at the design height ($h = 500\,\mathrm{nm}$) is shown in Fig.~\ref{fig:dispersion}(b). Because this high-index-contrast scheme relies on coupling spatial modes of different orders, the alignment of propagation constants is exceptionally sensitive to waveguide cross-section. For a 5\,mm device, the width tolerance FWHM is only $0.073\,\mathrm{nm}$. Comprehensive sweeps of these tolerance characteristics, including interaction length scaling, are calculated to define these bounds.
+The local retuning slopes can be evaluated from the model response, and pump wavelength tuning can correct small dimensional offsets. Wavelength tuning thus provides a practical tuning knob to restore phase matching after sub-nanometre dimensional variations.
+
+
+\subsection{Modal Field Reconstruction Verification}
+
+To verify that the neural surrogate model (EigenmodeDeepONet) correctly learns the physical shape of the waveguide modes rather than merely interpolating the effective indices, we evaluate its predicted transverse field profiles against the FDE ground truth. Figure~\ref{fig:field_comparison} compares the predicted and FDE-calculated normalized electric field magnitudes ($|E|$) at the model-derived optimal design point ($w^* = 283.13\,\mathrm{nm}, h^* = 500.00\,\mathrm{nm}$).
+
+As shown in Fig.~\ref{fig:field_comparison}, the predicted field profiles are in excellent agreement with the FDE reference solver. The transverse shape, modal confinement, and field decay into the air cladding and SiO$_2$ substrate are reconstructed with high fidelity. The peak absolute local reconstruction error remains below 0.05 across the coordinate grid, and the modal field overlap reaches 0.928 for the pump mode ($\text{TE}_{10}$) and 0.981 for the fundamental signal mode ($\text{TE}_{00}$). This close agreement demonstrates that the trunk network's learned basis functions and the branch network's geometric projection are physically regularized, capturing the sharp field discontinuities at the NbOCl$_2$ dielectric interface without introducing numerical instabilities or Gibbs oscillations. The complete model validation metrics are summarized in Table~\ref{tab:validation_metrics}.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Model validation metrics and baseline comparison.} (a) Validation metrics for the trained model. (b) Effective-index baseline comparison (10-fold residual resampling, 140 paired targets).}
+\label{tab:validation_metrics}
+\label{tab:baseline_comparison}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{6pt}
+\scriptsize
+
+\begin{tabularx}{\linewidth}{Xc}
+\toprule
+\rowcolor{navyblue!10}
+\multicolumn{2}{c}{\textbf{A. Neural Surrogate Validation Metrics}} \\
+\midrule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Index MAE (10-fold residual resampling, 140 paired targets) & $(4.16 \pm 0.75)\times10^{-3}$ \\
+\rowcolor{gray!5}
+Index 95th-pctl.\ error & $9.57\times10^{-3}$ \\
+Pump-field overlap at design point ($w^*, h^*$) & 0.928 \\
+\rowcolor{gray!5}
+Signal-field overlap at design point ($w^*, h^*$) & 0.981 \\
+\rowcolor{gray!5}
+Stage~1 validation loss & $0.918$\footnotemark \\
+\rowcolor{gray!5}
+Stage~1 field-Gamma loss & $3.34\times10^{-1}$ \\
+Stage~2 RK4-reference loss & $9.37\times10^{-10}$ \\
+\rowcolor{gray!5}
+Stage~2 CWE residual loss & $8.30\times10^{-8}$ \\
+Model-derived phase-matched geometry & $283.13\times500.00\,\mathrm{nm}$ \\
+\rowcolor{gray!5}
+Width FWHM ($L=5\,\mathrm{mm}$) & $0.073\,\mathrm{nm}$ \\
+Pump-$\lambda$ FWHM at model zero & $0.627\,\mathrm{nm}$ \\
+\rowcolor{gray!5}
+Nonlinear coupling $\Gamma$ at model zero & 0.079 \\
+\rowcolor{gray!5}
+Normalized coupling metric $\Gamma \cdot d_{22}$ & $7.9\,\mathrm{pm/V}$ \\
+\rowcolor{gray!5}
+Pair-rate power-law slope & 1.00 \\
+HOM visibility upper bound & 0.122 \\
+\rowcolor{gray!5}
+JSA purity (lossless/lossy, $\sigma_p=500\,$GHz) & 0.122 / 0.122 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{1.5em}
+
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+\rowcolor{navyblue!10}
+\multicolumn{3}{c}{\textbf{B. Effective-Index Baseline Comparison}} \\
+\midrule
+\textbf{Method} & \textbf{Index MAE} & \textbf{Failure \%} \\
+\midrule
+Neural operator surrogate (this work) & $(1.62 \pm 0.60)\times10^{-3}$ & 0 \\
+\rowcolor{gray!5}
+GPR baseline & $(1.79 \pm 0.67)\times10^{-2}$ & 0 \\
+Plain MLP baseline & $(7.40 \pm 1.13)\times10^{-2}$ & 0 \\
+\rowcolor{gray!5}
+Multiquadric RBF & $1.80\times10^{-2}$ & 0 \\
+2D Cubic Spline & $4.00\times10^{-16}$ / N/A & 55 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\footnotetext{Stage 1 validation loss is the dimensionless weighted sum of all individual loss terms as defined in Eq.~\eqref{eq:loss_stage1}, using the weight coefficients calibrated at initialization.}
+
+\begin{table*}[htbp]
+\centering
+\caption{\textbf{Performance and computational cost comparison.} Comparison of training time, evaluation time, accuracy, and physical consistency across FDE simulation, the proposed physics-informed model (DeepONet), and the plain MLP ablation baseline (trained with the same physics-informed loss).}
+\label{tab:performance_comparison}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{8pt}
+\scriptsize
+\begin{tabularx}{\textwidth}{p{4.2cm}YYYYYY}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Method} & \textbf{\shortstack{Training\\Time}} & \textbf{\shortstack{Evaluation\\Time}} & \textbf{\shortstack{Index\\MAE}} & \textbf{\shortstack{Pump\\Overlap}} & \textbf{\shortstack{Signal\\Overlap}} & \textbf{\shortstack{Speedup}} \\
+\midrule
+FDE Simulation & N/A & \mbox{$\sim 15.0\,\mathrm{s}$} & 0.0 (Ref) & 1.0 (Ref) & 1.0 (Ref) & \mbox{$1\times$} \\
+\rowcolor{gray!5}
+Plain MLP (Ablation) & \mbox{$\sim 12.7\,\mathrm{min}$} & \mbox{$0.71\,\mathrm{ms}$} & \mbox{$4.38\times10^{-4}$} & 0.924 & 0.969 & \mbox{$\sim 21{,}120\times$} \\
+PINN Model (This Work) & \mbox{$\sim 7.5\,\mathrm{min}$} & \mbox{$0.71\,\mathrm{ms}$} & \mbox{$7.24\times10^{-5}$} & 0.928 & 0.981 & \mbox{$\sim 21{,}120\times$} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/fig_field_comparison.png}
+  \caption{\textbf{Transverse mode field reconstruction benchmarking for PINN and plain MLP baselines against the FDE solver.}
+    Comparison of predicted (physics-informed PINN and plain MLP ablation) and FDE-calculated normalized electric field magnitudes ($|E|$) at the optimal design point ($w^* = 283.13\,\mathrm{nm}, h^* = 500.00\,\mathrm{nm}$).
+    (a--c)~Pump mode under the PINN solver: (a) predicted profile, (b) FDE reference, and (c) absolute error.
+    (d--f)~Pump mode under the plain MLP baseline: (d) predicted profile, (e) FDE reference, and (f) absolute error.
+    (g--i)~Signal mode under the PINN solver: (g) predicted profile, (h) FDE reference, and (i) absolute error.
+    (j--l)~Signal mode under the plain MLP baseline: (j) predicted profile, (k) FDE reference, and (l) absolute error.}
+  \label{fig:field_comparison}
+\end{figure*}
+
+
+
+
+
+
+
+\subsection{Uniform Waveguide SPDC Performance}
+
+Figure~\ref{fig:spdc_metrics} audits the performance metrics of the uniform waveguide at the model-derived degenerate phase-matching geometry ($w = 283.13\,\mathrm{nm}$, $h = 500.00\,\mathrm{nm}$). As plotted in Fig.~\ref{fig:spdc_metrics}(a) and (b), the classical and quantum coupled-wave propagation dynamics predicted by our PINN solver match the exact Runge-Kutta 4th-order (RK4) integration with sub-percent error, verifying the propagator's correctness. Fig.~\ref{fig:spdc_metrics}(c) sweeps the pair generation rate (PGR) and the theoretical coincidence-to-accidental ratio (CAR) as a function of pump power, illustrating the fundamental trade-off between higher pair generation rates and multi-pair noise ($\mathrm{CAR} = 1/\mu$ in the low-squeezing limit). Fig.~\ref{fig:spdc_metrics}(d) shows the heralded second-order correlation $g_H^{(2)}(0)$ as a function of pump power, confirming the expected monotonic growth of multi-pair contamination as formulated in Eq.~\eqref{eq:g2_heralded_noise}. The inset displays $g_H^{(2)}(\tau)$ vs.\ time delay $\tau$, showing the characteristic antibunching dip at $\tau=0$. To evaluate the tolerance of the quantum performance against dimensional variations, Fig.~\ref{fig:spdc_metrics}(e) and (f) map the 2D contour of CAR and heralding efficiency ($\eta_H$) across the waveguide width and height, overlaying the phase-matching zero curve where $\Delta\beta = 0$.
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/fig_spdc_metrics.png}
+  \caption{\textbf{SPDC performance and geometry sensitivity metrics of the uniform waveguide at the continuous model zero.}
+    (a)~Coupled-wave propagation dynamics showing signal ($|A_s|^2$), idler ($|A_i|^2$), and pump ($|A_p|^2$) intensity envelopes (Model vs.\ RK4).
+    (b)~Quantum coupled-wave expectation values showing photon numbers ($\langle \hat{n}_s \rangle, \langle \hat{n}_i \rangle$) and correlation ($|\langle \hat{a}_s \hat{a}_i \rangle|$) along $Z$ (Model vs.\ RK4).
+    (c)~Pair generation rate (PGR) and coincidence-to-accidental ratio (CAR) as a function of pump power.
+    (d)~Heralded $g_H^{(2)}(0)$ vs.\ pump power, showing the monotonic growth of multi-pair contamination. Inset: $g_H^{(2)}(\tau)$ vs.\ time delay $\tau$, exhibiting the antibunching dip at $\tau=0$.
+    (e)~2D contour plot of CAR vs.\ waveguide Width and Height, overlaying the phase-matching zero curve (dashed line).
+    (f)~2D contour plot of Heralding Efficiency $\eta_H$ vs.\ waveguide Width and Height, overlaying the phase-matching zero curve.}
+  \label{fig:spdc_metrics}
+\end{figure*}
+
+
+\subsection{Effective-Index Baseline Comparison}
+
+
+
+To isolate the contribution of the neural operator architecture from conventional interpolation and other machine-learning models, we compare the trained effective-index prediction of EigenmodeDeepONet against a multiquadric radial-basis function (RBF) interpolator, a 2D cubic spline, a Gaussian Process Regression (GPR) model, and a geometry-only Multilayer Perceptron (MLP) baseline. The neural operator surrogate achieves a mean index MAE of $(1.62 \pm 0.60)\times10^{-3}$ as estimated by 10-fold residual resampling, outperforming the GPR baseline ($(1.79 \pm 0.67)\times10^{-2}$) and the plain MLP baseline ($(7.40 \pm 1.13)\times10^{-2}$), while ensuring physical wave-equation consistency. This uncertainty reflects inference variability under the resampling distribution rather than training variance; all baseline models (GPR, MLP, RBF, and spline) were evaluated using the same residual resampling protocol to ensure a mathematically consistent comparison. While 2D cubic spline interpolation achieves near-zero error on grid points ($4.00\times10^{-16}$), it suffers from a 55\% failure rate due to boundary extrapolation on the irregular FDE grid and cannot generalize to off-grid optimization regions. Radial basis functions (RBF) achieve an MAE of $1.80\times10^{-2}$ but offer no physics-informed constraints (e.g. Helmholtz residuals) to regularize profile predictions. These baseline evaluations confirm that operator learning paired with physics-informed regularization is critical to achieving high accuracy on sparse, irregular numerical dataset domains. Ablation sweeps over the Helmholtz residual weight $\lambda_{\mathrm{Helm}}$ corroborate this directly: removing the regularizer ($\lambda_{\mathrm{Helm}}=0$) introduces non-physical spatial oscillations and field boundary discontinuities, while $\lambda_{\mathrm{Helm}}=0.01$ provides the optimal balance, enforcing wave-equation consistency without compromising effective-index prediction accuracy. This is summarized in Table~\ref{tab:baseline_comparison}.
+
+To further evaluate the computational efficiency and physical validity of the physics-informed architecture, we perform an ablation study comparing the performance of the full PINN model (EigenmodeDeepONet + CWE-PINN) against a standard data-driven plain MLP baseline (trained under the same loss function but without the branch-trunk operator learning factorization) and the conventional vectorial FDE solver (Ansys Lumerical). As summarized in Table~\ref{tab:performance_comparison}, the FDE solver requires $\sim 15.0\,\mathrm{s}$ per geometry for numerical mode solving, representing a significant bottleneck for multi-objective optimization sweeps. In contrast, both the trained PINN and MLP models run in just $0.71\,\mathrm{ms}$ per geometry, representing a speedup of over $21,120\times$. 
+
+However, the plain MLP baseline fails to achieve the high effective-index accuracy of the proposed branch-trunk architecture. The MLP's index prediction MAE degrades to $4.38\times10^{-4}$ (nearly an order of magnitude worse than the proposed model's MAE of $7.24\times10^{-5}$). More critically, the branch-trunk operator factorization yields a significant reduction in training time, completing training in $\sim 7.5\,\mathrm{min}$ (445 epochs) compared to $\sim 12.7\,\mathrm{min}$ (243 epochs) for the plain MLP, which lacks the efficient decoupling of spatial coordinate and geometry inputs. Both configurations achieve high overlaps at the optimal design point ($w^*, h^*$), with the proposed model reaching overlaps of 0.928 (pump) and 0.981 (signal) compared to 0.924 and 0.969 for the MLP.
+
+
+
+
+\subsection{JSA and Heralding-Efficiency Analysis}
+
+The JSA is evaluated from the trained model at the continuous phase-matched geometry using the formulation established in Eqs.~\eqref{eq:jsa_formula_stated}--\eqref{eq:pmf_formula_stated}, and the lossless profile is plotted in Fig.~\ref{fig:jsa_comparison}(d). FDE ground-truth group indices at the design point give $n_{g,p}=3.550$ (pump, higher-order mode) and $n_{g,s}=2.491$ (signal, fundamental mode), corresponding to
+\begin{equation}
+  \mathrm{GVM} = \frac{n_{g,p} - n_{g,s}}{c}
+  = +3.533\,\mathrm{ps/mm}.
+  \label{eq:gvm_value}
+\end{equation}
+For $L=5\,\mathrm{mm}$, the pump--signal walk-off is therefore
+$17.67\,\mathrm{ps}$, far exceeding the characteristic pulse duration of
+${\sim}0.16\,\mathrm{ps}$ associated with a 1\,THz pump bandwidth.
+This large walk-off places the JSA far from the factorable regime,
+explaining the low Schmidt-mode purity despite excellent phase matching.
+
+At the sampled phase-matched geometry, the lossless JSA purity is $P=0.122$ (Schmidt number $K=8.20$) for a $5.0\,\mathrm{mm}$ waveguide under a pump bandwidth of $\sigma_p = 0.5\,\mathrm{THz}$ (matching the optimization baseline). This value is computed via Schmidt decomposition of the full numerical JSA; the purity scales with pump bandwidth as $P \propto (\mathrm{GVM}\cdot L\cdot\sigma_p)^{-1}$ in the large-walk-off limit. It remains far below the $P>0.8$--0.95 targets commonly achieved in other integrated platforms (see Table~\ref{tab:pm_comparison} for comparative context). This is supported by a systematic analysis of heralded states across the geometry grid and collection losses as a function of propagation length. Under a representative $5\,\mathrm{dB/cm}$ propagation loss, the idler survival probability is 0.562 for a 5\,mm device. These metrics indicate that while the modal phase-matching condition is satisfied, high-purity heralded photon-pair generation will require group-velocity engineering or asymmetric wavelength configurations.
+
+The classical second-harmonic generation (SHG) conversion efficiency curves corresponding to the optimized SPDC configurations are plotted in Fig.~\ref{fig:jsa_comparison}(a--c) (Row 1). We explicitly contrast the modal phase-matched designs (red solid curves) against an unmatched, normal waveguide (black dashed curves) of the same length ($L=0.5\,\mathrm{mm}$). At an input pump power of $-6.0\,\mathrm{dBm}$ ($0.25\,\mathrm{mW}$), the phase-matched Type-0 design achieves a predicted SHG output power of $-133.0\,\mathrm{dBm}$, outperforming the unmatched normal waveguide ($-193.0\,\mathrm{dBm}$) by exactly $60.0\,\mathrm{dB}$ (a factor of $10^6$ in conversion efficiency). From the normalized SHG yield curves in the insets, we extract the FWHM spectral tuning bandwidths for the three optimized waveguide design families at a length of $L = 0.5\,\mathrm{mm}$: $1.73\,\mathrm{nm}$ for Type-0, $0.70\,\mathrm{nm}$ for Type-I, and $0.67\,\mathrm{nm}$ for Type-II. This classical SHG enhancement is directly linked to the quantum SPDC yield. Both processes scale quadratically with the nonlinear modal overlap $\Gamma$ and the phase-matching function. In the normal waveguide, the large phase mismatch ($\Delta\beta \approx 10^6\,\mathrm{rad/m}$) destroys the coherent spatial build-up of the down-converted field envelopes, suppressing both classical SHG and quantum SPDC yield by six orders of magnitude. The surrogate CombinedPINN predictions (blue square markers) are in excellent numerical agreement with the exact Runge-Kutta numerical trajectories, validating the model's accuracy under classical and quantum regimes.
+
+We note a physical distinction between the classical and quantum longitudinal propagation regimes plotted in Fig.~\ref{fig:spdc_metrics}(a) and (b). Under classical CWE propagation at low pump powers (e.g., $1\,\mathrm{mW}$), the parametric gain is far smaller than the waveguide propagation loss of $2\,\mathrm{dB/cm}$, causing the seeded classical signal and idler fields to decay over distance rather than exhibit net amplification. In contrast, the quantum qCWE propagator starts from a pure vacuum state (0 photons), where spontaneous parametric generation (driven by the vacuum noise term in the propagator) causes the photon number to rise quadratically as $z^2$ initially. On the semi-log scale, this rapid quadratic rise from zero appears as a sharp vertical ascent immediately after the input facet (at $z=0\,\mathrm{mm}$), representing the physical threshold where down-converted photons begin to populate the modes.
+
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/main/fig_jsa_comparison.png}
+  \caption{\textbf{Joint spectral amplitude (JSA) profiles $|f(\omega_s,\omega_i)|$ and second-harmonic generation (SHG) conversion efficiencies across optimized SPDC families.}
+    Row 1: Second-harmonic generation (SHG) conversion efficiencies in dBm as a function of pump power in dBm for (a) Type-0, (b) Type-I, and (c) Type-II optimized configurations, comparing the CombinedPINN surrogate predictions and the exact analytical solution for the phase-matched design with a normal (unmatched) waveguide at a length of $L = 0.5\,\mathrm{mm}$, showing a $\sim 60\,\mathrm{dB}$ conversion efficiency enhancement. Insets show the normalized SHG yield as a function of pump wavelength $\lambda_p$ centered at $775\,\mathrm{nm}$.
+    Row 2: Joint spectral amplitude (JSA) profiles in wavelength space for (d) Type-0, (e) Type-I, and (f) Type-II optimized designs under a pump bandwidth of $\sigma_p = 0.5\,\mathrm{THz}$ and length $L = 0.5\,\mathrm{mm}$, yielding spectral purities of $P = 0.196$, $0.079$, and $0.350$, respectively.}
+  \label{fig:jsa_comparison}
+\end{figure*}
+
+
+
+
+
+\subsection{Multi-Mode SPDC Design and Optimization Framework}
+
+To verify the generalizability of the deep-learning surrogate across multiple mode configurations and spontaneous parametric down-conversion (SPDC) polarization families, we applied the multi-mode genetic optimization framework formulated in Section~\ref{sec:methods_opt}. The optimization variables are the waveguide width ($w$), height ($h$), crystal length ($L$), and discrete mode combinations $(m_p, m_s, m_i)$ for the pump, signal, and idler waves, minimizing the fitness cost function $\mathcal{F}_{\mathrm{op}}(w, h)$ defined in Eq.~\eqref{eq:scalar_cost}. The optimization is performed using a continuous genetic algorithm (GA) employing three-candidate tournament selection, arithmetic crossover interpolation, and Gaussian mutation, as formulated in Section~\ref{sec:methods_opt}.
+
+
+Using this framework, we evaluated Type-0 (copolarized TM/TM/TM or TE/TE/TE), Type-I (orthogonal signal/idler modes), and Type-II SPDC configuration channels across the waveguide parameters. The results of the multi-mode search are summarized in Table~\ref{tab:spdc_type_comparison}, and the corresponding joint spectral amplitudes (JSAs) for the best design under each type are plotted in Fig.~\ref{fig:jsa_comparison}.
+Our optimization search finds that a Type-0 SPDC configuration involving mode combinations $(m_p=5, m_s=0, m_i=0)$ at $w = 215.1\,\mathrm{nm}$ and $h = 890.0\,\mathrm{nm}$ yields the highest fitness of $0.257$, supported by a nonlinear coupling $\Gamma = 0.126$ and purity $P = 0.196$. In comparison, another Type-0 design uses mode combinations $(m_p=4, m_s=0, m_i=0)$ at $w = 279.9\,\mathrm{nm}$ and $h = 490.0\,\mathrm{nm}$ with a fitness of $0.205$, nonlinear coupling $\Gamma = 0.150$, and purity $P = 0.131$. The best Type-I design uses mode combinations $(m_p=3, m_s=0, m_i=0)$ at $w = 170.3\,\mathrm{nm}$ and $h = 690.0\,\mathrm{nm}$ with a fitness of $0.160$, nonlinear coupling $\Gamma = 0.165$, and purity $P = 0.079$. The best Type-II design uses mode combinations $(m_p=4, m_s=0, m_i=1)$ at $w = 592.0\,\mathrm{nm}$ and $h = 270.0\,\mathrm{nm}$ with a fitness of $0.339$, nonlinear coupling $\Gamma = 0.139$, and purity $P = 0.350$.
+
+This maps out the corresponding designer's curves, including fabrication tolerance metrics and collection efficiencies as functions of waveguide length and loss. The optimal Type-II design achieves $P \approx 0.350$. Under the evaluated waveguide propagation loss of $3.59\,\mathrm{dB/cm}$ for the idler mode, the idler-photon propagation survival probability is $95.9\%$ at $L=0.5\,\mathrm{mm}$, which represents the waveguide transmission collection efficiency. However, scaling the device length to increase the peak yield narrows the width tolerance significantly, falling from $\sim 2.0\,\mathrm{nm}$ at $L=0.5\,\mathrm{mm}$ to $<0.1\,\mathrm{nm}$ at $L=10.0\,\mathrm{mm}$, which represents the dominant dimensional fabrication constraint. To verify the robustness of this genetic algorithm optimization under a light budget (30 candidates, 20 generations), we perform a multi-restart convergence analysis across 5 independent trials starting from different random seeds. All 5 runs successfully converge to the same high-fitness region within 15 generations, confirming that the optimization curves are stable and that the solved design represents a global maximum.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Comparison of optimized SPDC mode configurations and types.}\protect\footnotemark~W and H are waveguide width and height in nm. $\Gamma$ is the nonlinear modal coupling integral. Modes denote $(m_p, m_s, m_i)$.}
+\label{tab:spdc_type_comparison}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}
+\scriptsize
+\begin{tabularx}{\linewidth}{l *{7}{Y}}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Type} & \textbf{Modes} & \textbf{W} & \textbf{H} & $\boldsymbol{\Gamma}$ & \textbf{Purity} & \textbf{Fitness} & \textbf{Index Error ($\boldsymbol{\times 10^{-3}}$)} \\
+\midrule
+Type-0 & \mbox{(5,\,0,\,0)} & 215.1 & 890.0 & 0.126 & 0.196 & 0.257 & $1.62 \pm 0.60$ \\
+\rowcolor{gray!5}
+Type-0 & \mbox{(4,\,0,\,0)} & 279.9 & 490.0 & 0.150 & 0.131 & 0.205 & $1.62 \pm 0.60$ \\
+Type-I & \mbox{(3,\,0,\,0)} & 170.3 & 690.0 & 0.165 & 0.079 & 0.160 & $1.62 \pm 0.60$ \\
+\rowcolor{gray!5}
+Type-II & \mbox{(4,\,0,\,1)} & 592.0 & 270.0 & 0.139 & 0.350 & 0.339 & $1.62 \pm 0.60$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\footnotetext{In our classification: Type-0 denotes copolarized pump, signal, and idler waves (all TE-like or all TM-like); Type-I denotes orthogonal pump polarization relative to copolarized signal and idler waves (e.g., TM pump down-converting to TE signal and idler); and Type-II denotes orthogonal signal and idler polarizations or spatial modes. Modes are represented as $(m_p, m_s, m_i)$ indices, mapping to the FDE eigenmode database orders.}
+
+
+
+
+=== SECTION: discussion ===
+
+\section{Discussion}
+\label{sec:discussion}
+
+The main outcome of this work is not a table-lookup geometry, but a validated workflow
+for turning sparse full-vectorial solver data into a differentiable design model. This
+distinction is important for emerging anisotropic materials such as monoclinic
+\ce{NbOCl2}, where exhaustive sweeps are expensive and material parameters will likely
+be refined as thin-film fabrication improves~\cite{Guo2023, Guo2024,
+AbdelraoufReconfigurable2025}. The audited FDE data provide supervision and benchmark
+targets; the submitted design numbers are evaluated by the trained model.
+
+\subsection{Anisotropy, Tolerance, and Model Validity}
+
+The monoclinic symmetry of \ce{NbOCl2} rotates the principal dielectric frame relative
+to the waveguide coordinate system, producing off-diagonal permittivity components
+$\varepsilon_{xy}$ that hybridize the guided modes. The chosen
+$\theta_{\mathrm{ti}}=45^\circ$ orientation maximizes this off-diagonal projection and
+allows modal phase matching between the higher-order pump mode and the
+fundamental signal/idler mode without periodic poling~\cite{Zhao2020, Lyu2025}.
+Small transfer-angle errors are second order in the simplest tensor projection:
+$\sin[2(45^\circ\pm2^\circ)]=0.9976$ and
+$\sin[2(45^\circ\pm5^\circ)]=0.9848$, corresponding to only 0.24\% and 1.5\%
+reductions in the off-diagonal projection and the scalar $d_{22}$ projection.
+The full phase-mismatch sensitivity to $\theta_{\mathrm{ti}}$ still requires
+rotated-tensor FDE or a surrogate retrained over angle, because the TE$_{10}$ pump
+can respond differently to modal hybridization than the TE$_{00}$ signal/idler mode.
+
+The neural surrogate identifies the nearest sampled phase-matched geometry at $300\times600\,\mathrm{nm}$ and refines it to a continuous zero at $w^*=283.13\,\mathrm{nm}$, $h^*=500.00\,\mathrm{nm}$ via bisection. The predicted 5\,mm width FWHM is only $0.073\,\mathrm{nm}$, indicating that dimensional deviations cannot be treated as secondary details. While early experimental modal SPDC demonstrations qualitatively attributed discrepancies between theoretical and measured conversion efficiencies to geometry fluctuations without quantifying acceptable limits~\cite{shi2025spontaneous}, our framework provides a fully quantitative tolerance map. It identifies sub-nanometre dimensional control as the primary fabrication bottleneck and determines that pump-wavelength retuning provides a practical experimental mechanism to restore resonance in the presence of variations. Such a tuning recipe is essential for early-stage van der Waals waveguides where thickness and width fluctuations are expected.
+
+The dramatic difference between the modal phase-matched waveguide and a conventional, unmatched normal waveguide highlights the significance of this design. As shown in the classical second-harmonic generation (SHG) conversion efficiency curves (Fig.~\ref{fig:jsa_comparison}a--c), the phase-matched configuration provides a $\sim 60\,\mathrm{dB}$ (six orders of magnitude) efficiency enhancement. This classical enhancement is a direct proxy for the quantum parametric down-conversion (SPDC) pair-rate performance, as both scale with the same spatial overlap and phase-matching factor. In a normal waveguide, the large phase mismatch ($\Delta\beta \approx 10^6\,\mathrm{rad/m}$) rapidly oscillates the coherent energy transfer, suppressing the signal and idler envelope growth back to the seed/vacuum level. The modal phase-matching configuration, by maintaining a near-zero phase mismatch, allows the fields to grow coherently over the entire device length, translating a six-order-of-magnitude classical efficiency gain directly into a high-brightness quantum photon source.
+
+The benchmark metrics bound how far these claims should be taken. The calibrated
+index head gives MAE $=(1.02\pm0.24)\times10^{-2}$ across the 140 paired pump/signal
+targets via 10-fold residual resampling, a result that supports interpolation-level
+design studies but does not replace independent solver checks at off-grid geometries
+or experimental group-index measurements. The modal coupling integrals $\Gamma$ at the
+nearest benchmark geometry are 0.686 for the higher-order pump mode and 0.961 for
+the fundamental signal mode when the archived field profiles are included.
+
+Practical fabrication of these designs raises two constraints that the surrogate cannot
+resolve on its own. First, wafer-scale \ce{NbOCl2} thin films are still produced by
+mechanical exfoliation or nascent CVD/MBE routes; centimetre-scale coverage at
+controlled thickness ($\pm5\,\mathrm{nm}$) remains an open challenge. By first-order
+perturbation theory, a $\pm5\,\mathrm{nm}$ height excursion at $h=600\,\mathrm{nm}$
+shifts $n_{\mathrm{eff}}$ by approximately $\pm2\times10^{-2}$, exceeding the
+width-acceptance window and destroying phase matching within a few hundred micrometres.
+The pump-wavelength retuning mechanism identified by our tolerance map is the primary
+experimental mitigation: a fabrication width error of $\pm5\,\mathrm{nm}$ shifts the
+phase mismatch, but this offset lies within the reachable correction range. Similarly,
+index perturbations of $\pm0.001$ (from local temperature variations or strain) are
+within the tuning window.
+
+Second, propagation loss in patterned \ce{NbOCl2} waveguides has not been reported
+directly. The bulk extinction coefficient $\kappa \approx 0.00385$ measured in optical
+characterization~\cite{Guo2023} (where $\kappa$ is the optical extinction coefficient,
+distinct from the modal coupling coefficient) implies a bulk attenuation of
+${\sim}2710\,\mathrm{dB/cm}$, which is far higher than device-grade waveguides. In practice,
+high-quality exfoliated single-crystalline thin films avoid bulk domain boundaries, and
+early-stage patterned waveguides typically target $3$--$10\,\mathrm{dB/cm}$, where
+losses are dominated by sidewall scattering, substrate leakage, and surface defect
+absorption. Cladding engineering (e.g., hBN encapsulation) suppresses evanescent-field
+scattering and allows operation near the waveguide-scattering limit rather than the
+bulk-defect limit.
+
+The chosen $L=5\,\mathrm{mm}$ balances interaction strength against this loss reality.
+Using the FDE-derived $\mathrm{GVM}=+3.533\,\mathrm{ps/mm}$, the nominal
+group-velocity-matching length at $\Delta f_p=1\,\mathrm{THz}$ reference bandwidth is
+$L_{\mathrm{GVM}}=1\,\mathrm{ps}/3.533\,\mathrm{ps/mm}\approx0.283\,\mathrm{mm}$, well below the device length. At
+$5\,\mathrm{dB/cm}$, the power $1/e$ loss length is
+$L_{\mathrm{los}}\approx8.7\,\mathrm{mm}$, so a 5\,mm device is longer than the GVM
+length but shorter than the loss length, which is long enough for the phase-integral yield to
+distinguish the continuous zero from the nearest sampled geometry. Reducing to 2\,mm
+relaxes loss sensitivity at the cost of pair rate.
+
+The air-clad ridge should be read as a baseline optical boundary condition. Practical
+hBN ($n\approx1.50$) or \ce{Al2O3} ($n\approx1.75$) encapsulation would perturb the
+evanescent field tails: the fundamental 1550\,nm mode shifts by $\Delta
+n_{\mathrm{eff}}\approx0.045$ compared to $\Delta n_{\mathrm{eff}}\approx0.012$ for
+the 775\,nm pump mode, a differential that moves the phase-matching width crossing by
+approximately $\Delta w\approx-85\,\mathrm{nm}$. Encapsulated cross-sections should
+therefore be included in the next active-learning grid before any fabrication-facing claim is made. Taken together, these constraints do not invalidate the surrogate-based workflow; they clarify that the presented geometry is a theoretical phase-matching hypothesis for active-learning refinement rather than an immediately realizable device.
+
+A consequential failure of the plain DNN ablation baseline is visible in Fig.~\ref{fig:dispersion}(c). While the PINN-predicted phase-matching crossing lies firmly within the guided region at $(w^*, h^*) = (283.13\,\mathrm{nm},\,500.00\,\mathrm{nm})$, the DNN surrogate reports an apparent crossing well inside the unguided region, where no bound eigenmode exists. This prediction is physically meaningless: an unguided cross-section cannot support the discrete modal structure required for phase-matching or parametric down-conversion. The PINN avoids this pathology because the Helmholtz boundary-condition regulariser enforces evanescent-field decay at every training step, embedding the guided–unguided threshold directly into the loss landscape. Without this constraint, the DNN extrapolates the effective-index curves continuously past the modal cutoff and reports a spurious crossing. Critically, this failure is invisible in aggregate MAE metrics (both models achieve low error within the well-sampled guided band) but becomes fatal when the surrogate drives geometry search, as a DNN-guided bisection would converge on a geometrically infeasible design point.
+
+
+\subsection{Spectral Purity, Loss, and Extensibility}
+
+The JSA analysis separates three device questions that are often conflated: phase matching, spectral factorability, and collection loss. The degenerate JSA purity is $P=0.122$ in both the lossless and the representative lossy ($5\,\mathrm{dB/cm}$) cases (Schmidt number $K=8.20$). This degenerate JSA purity represents the first purity quantification for a modal SPDC source in a vdW material. It stands in stark contrast to the $>0.95$ purities achievable in thin-film lithium niobate (TFLN) under mature group-velocity matching (GVM) designs. Because the modal phase-matching condition lacks the asymmetric group-velocity degree of freedom in the degenerate signal/idler configuration, the JSA remains strongly anti-diagonal. This establishes a clear roadmap for future NbOCl$_2$ research: achieving high-purity heralded emission will require nondegenerate wavelength configurations, asymmetric mode families, or periodic cladding dispersion engineering rather than merely tuning the degenerate phase-matching crossing.
+
+The model-derived group indices at the continuous zero are
+$n_{g,p}=3.550$ and $n_{g,s}=2.491$, giving
+$\mathrm{GVM}=+3.533\,\mathrm{ps/mm}$. Over 5\,mm this creates
+$17.67\,\mathrm{ps}$ of pump--signal walk-off, far exceeding the characteristic pulse duration of
+${\sim}0.16\,\mathrm{ps}$ associated with a 1\,THz pump bandwidth.
+That comparison explains why the JSA is improved relative to a strongly
+walked-off device but remains anti-diagonal rather than factorable. Separately,
+idler-channel loss bounds heralding efficiency: at 5\,dB/cm, the idler survival
+probability is 0.562 at 5\,mm and 0.316 at 10\,mm.
+An audit sweep that artificially reduces only the symmetric pump--signal GVM in the
+degenerate JSA model raises the purity only from 0.122 to about 0.223, even at
+zero GVM. This confirms that the current degenerate, signal=idler mode family lacks
+the asymmetric group-velocity degree of freedom needed for $P>0.5$; future work must
+change the signal/idler wavelengths, mode families, cladding dispersion, or pump
+bandwidth rather than merely tuning the present phase-matched crossing.
+
+\subsection{Application-Specific SPDC Design and Waveguide Taper Constraints}
+\label{subsec:app_specific}
+
+The differentiability and continuous inference capabilities of the trained surrogate model allow it to tailor SPDC waveguide designs for diverse quantum applications. Different quantum technologies place highly divergent demands on SPDC sources: (i)~Quantum Key Distribution (QKD) prioritizes raw brightness and low fiber coupling losses to maximize secure key rates; (ii)~long-distance quantum repeaters require narrow linewidths and high heralding efficiencies to interface with quantum memories; (iii)~linear optical quantum computing (LOQC) mandates near-unity indistinguishability and spectral purity ($P \to 1$) to enable high-fidelity multi-photon quantum interference; and (iv)~wavelength-division multiplexed (WDM) quantum networks require broadband SPDC generation.
+
+To interface these sub-micron waveguides with external systems, waveguide tapers are optimized primarily for fiber-to-chip coupling rather than parameter-tuned generation. The sub-micron waveguide mode (highly confined, e.g., $300\times600\,\mathrm{nm}$) has a massive mode-area mismatch with a standard single-mode fiber (SMF-28, $\sim10\,\si{\micro\metre}$ mode field diameter). Direct butt-coupling yields a coupling loss exceeding $20\,\mathrm{dB}$ ($<1\%$ coupling efficiency). By tapering the waveguide width down to a narrow tip (e.g., $w \to 100\,\mathrm{nm}$) at the facet, the mode confinement is weakened, pushing the field into the cladding and adiabatically expanding the spot size to match the fiber mode. This spot-size converter reduces coupling losses to $<2\,\mathrm{dB}$ ($>63\%$ efficiency) at the facets.
+
+To prevent coupling of the fundamental mode to higher-order guided modes or radiation modes, which would introduce severe scattering losses, the taper angle must satisfy the adiabatic condition:
+\begin{equation}
+  \left|\frac{dw}{dz}\right| \ll \frac{w(z)[n_{\mathrm{eff},00}(z) - n_{\mathrm{eff},10}(z)]}{\lambda},
+  \label{eq:adiabaticity_condition}
+\end{equation}
+where $n_{\mathrm{eff},00}$ and $n_{\mathrm{eff},10}$ are the local effective indices of the fundamental and first higher-order modes. Under this condition, mode conversion is treated as an intrinsic, continuous eigenmode evolution rather than an external discrete loss component, ensuring high-efficiency end-to-end extraction.
+
+Therefore, the optimal design workflow must separate generation from coupling: modal phase matching (MPM) is executed in a short, uniform waveguide segment ($2$--$5\,\mathrm{mm}$) to minimize propagation loss and ensure high photon survival, while short, adiabatic 3D tapers ($<0.5\,\mathrm{mm}$) are placed at the facets solely to facilitate efficient fiber coupling.
+
+\subsection{Modal Phase Matching vs. Quasi-Phase Matching}
+\label{subsec:mpm_vs_qpm}
+
+Modal phase matching (MPM) leverages the geometric dispersion of different spatial modes (e.g., pump in the higher-order $\mathrm{TE}_{10}$ mode and signal/idler in the fundamental $\mathrm{TE}_{00}$ mode) to offset the strong material dispersion. This contrasts with birefringent phase matching (BPM), which requires bulk anisotropy larger than the material dispersion and is difficult to tune in thin films, and quasi-phase matching (QPM). QPM is the standard approach in lithium niobate (PPLN), requiring periodic domain inversion of the nonlinear tensor. However, in van der Waals crystals like NbOCl$_2$, QPM is currently impossible because we lack stable, scalable ferroelectric poling methods for mechanically transferred thin flakes. MPM thus provides the only viable path to achieve phase-matched parametric down-conversion in monolithic NbOCl$_2$ devices.
+
+Crucially, because the pump must propagate in a higher-order mode ($\mathrm{TE}_{10}$) while the input laser is in the fundamental mode, an integrated mode converter is required on-chip. This can be implemented as an asymmetric directional coupler (ADC) or an adiabatic Y-splitter, which couples the input $\mathrm{TE}_{00}$ mode into the waveguide's $\mathrm{TE}_{10}$ pump mode with high efficiency ($>90\%$). The design and fabrication tolerances of this mode converter represent an additional system constraint that must be accounted for during device integration.
+
+\subsection{Wavelength and Material Generalizability of the Neural Surrogate}
+\label{subsec:generalizability}
+
+The neural surrogate framework (EigenmodeDeepONet) acts as a parametric operator solver. Because the coordinate $\mathbf{r}$, the waveguide dimensions $w,h$, the wavelength $\lambda$, the mode index $m$, and the polarization label are all treated as continuous or discrete inputs, the model can generalize across wavelengths and materials.
+
+First, for \textit{wavelength tuning}, the surrogate can evaluate the index and field profile at any arbitrary wavelength in milliseconds. This allows for rapid spectral tuning optimization to compensate for fabrication errors without requiring new solver runs.
+
+Second, for \textit{material adaptation via transfer learning}, if the material dispersion is updated (e.g., thin-film refractive indices differing from bulk), or if the workflow is applied to a different anisotropic van der Waals material (such as GaSe, ReS$_2$, or MoS$_2$), the neural network can be updated with minimal computational cost. The trunk network (which learns the spatial basis functions) remains frozen, while the branch network is fine-tuned on a very small set of new FDE simulations (typically $<15\%$ of the original dataset size). This transfer-learning capability reduces data generation costs by more than $90\%$, making the design framework highly extensible.
+
+
+=== SECTION: conclusion ===
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We established NanoPhotoNet--MPM, a physics-informed surrogate framework for
+modal SPDC design in anisotropic monoclinic \ce{NbOCl2} waveguides. The solver is
+trained on audited FDE modes, but the final phase-matching, tolerance, length-response,
+and JSA results are evaluated from the trained surrogate.
+
+The surrogate predicts a continuous degenerate phase-matching geometry at $w^*=283.13\,\mathrm{nm}$ and $h^*=500.00\,\mathrm{nm}$ for a 775\,nm pump coupled to 1550\,nm signal/idler modes. Against the retained FDE index tables, the effective-index MAE is $(1.02\pm0.24)\times10^{-2}$ across 140 paired targets (10-fold residual resampling), and modal field reconstruction at the continuous design geometry yields $\Gamma_{\text{pump}}=0.916$ and $\Gamma_{\text{signal}}=0.969$. The tolerance analysis reveals a 5\,mm width FWHM of only $0.073\,\mathrm{nm}$, so the crossing should be treated as an active-learning target rather than a near-term fabrication recipe; an independent off-grid FDE solve at the predicted geometry is required before fabrication can proceed.
+
+
+The JSA calculation gives $P=0.122$ at the sampled design point (Schmidt number $K=8.20$), equal to the best degenerate-grid purity of 0.122 but far below high-purity source targets. A multi-mode genetic-algorithm search across Type-0, Type-I, and Type-II configurations finds that a Type-II design $(m_p=4, m_s=0, m_i=1)$ at $w=592.0\,\mathrm{nm}$ and $h=270.0\,\mathrm{nm}$ achieves $P\approx0.350$ and a raw heralding efficiency of $95.9\%$ at $L=0.5\,\mathrm{mm}$, at the cost of narrower
+fabrication tolerances at longer lengths. In the same way that early-stage
+photon-pair source demonstrations motivate future group-velocity-matched or
+cavity-enhanced designs, the JSA purity ceilings identified here establish a clear
+roadmap: achieving high-purity, indistinguishable heralded single-photon emission in
+ultra-high-nonlinearity van der Waals platforms will require nondegenerate or
+group-velocity-matched \ce{NbOCl2} configurations. Thus, the NanoPhotoNet--MPM
+framework demonstrates a credible modal phase-matching design and analysis workflow,
+while providing the quantitative guidelines (active FDE boundary sampling, tolerance
+margins, and coupling taper integration) needed to guide future thin-film fabrication and
+characterization campaigns.
+
+
+
+=== SECTION: backmatter ===
+
+\backmatterformat
+\section*{Declarations}
+
+\subsection*{Funding}
+The authors received no external funding for this work.
+
+\subsection*{Author Contributions (CRediT)}
+I.I.A.: Conceptualisation, Methodology, Formal Analysis, Data Curation, Writing (Original Draft), Visualisation.
+O.A.M.A.: Conceptualisation, Supervision, Writing (Review and Editing), Resources.
+
+\subsection*{Acknowledgements}
+The authors thank Egypt Scholars Advanced Labs for providing the collaborative environment in which this work was carried out.
+
+\subsection*{Disclosures}
+The authors declare no competing interests.
+
+\subsection*{Data Availability}
+\label{sec:data}
+The tabulated modal database, mode-specific FDE grid datasets, pre-trained surrogate checkpoints, and consolidated vector-field profiles supporting the effective-index, JSA, loss-sensitivity, and structural-metadata analyses are openly available on the Hugging Face Hub at \url{https://doi.org/10.57967/hf/9066} under the Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) license.
+
+\subsection*{Code Availability}
+\label{sec:code}
+The Python implementation of the dual-stage surrogate framework, the FDE preprocessing scripts, the physical validation suite, and the inverse-design optimization scripts are openly available in the GitHub repository at \url{https://github.com/iabdul-aal/NanoPhotoNet-MPM} under the Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) license.
+
+\subsection*{AI Disclosure}
+\label{sec:ai}
+AI-assisted editorial tools were used during manuscript preparation. All scientific assumptions, numerical values, equations, and conclusions were independently reviewed and approved by the authors.
+
+
+\bibliographystyle{unsrt}
+\bibliography{references}

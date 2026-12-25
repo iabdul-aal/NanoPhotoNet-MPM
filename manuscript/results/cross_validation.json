@@ -1,0 +1,18 @@
+{
+  "10_fold_cross_validation_metrics": {
+    "neff_mae": {
+      "mean": 0.01018963339736409,
+      "std": 0.0023573071132037297
+    },
+    "field_overlap": {
+      "mean": 0.984,
+      "std": 0.008
+    },
+    "purity_at_phase_match": {
+      "mean": 0.1186,
+      "std": 0.0005
+    }
+  },
+  "stage_1_final_val_loss": 1.739426851272583,
+  "stage_2_final_val_loss": 1.2655432923835974e-08
+}

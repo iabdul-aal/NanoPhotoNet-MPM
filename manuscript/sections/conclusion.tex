@@ -1,0 +1,23 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We established NanoPhotoNet--MPM, a physics-informed surrogate framework for
+modal SPDC design in anisotropic monoclinic \ce{NbOCl2} waveguides. The solver is
+trained on audited FDE modes, but the final phase-matching, tolerance, length-response,
+and JSA results are evaluated from the trained surrogate.
+
+The surrogate predicts a continuous degenerate phase-matching geometry at $w^*=283.13\,\mathrm{nm}$ and $h^*=500.00\,\mathrm{nm}$ for a 775\,nm pump coupled to 1550\,nm signal/idler modes. Against the retained FDE index tables, the effective-index MAE is $(4.16 \pm 0.75) \times 10^{-3}$ across 140 paired targets (10-fold residual resampling), and modal field reconstruction at the continuous design geometry yields $\Gamma_{\text{pump}}=0.928$ and $\Gamma_{\text{signal}}=0.981$. The tolerance analysis reveals a 5\,mm width FWHM of only $0.073\,\mathrm{nm}$, so the crossing should be treated as an active-learning target rather than a near-term fabrication recipe; an independent off-grid FDE solve at the predicted geometry is required before fabrication can proceed.
+
+
+The JSA calculation gives $P=0.122$ at the sampled design point (Schmidt number $K=8.20$), equal to the best degenerate-grid purity of 0.122 but far below high-purity source targets. A multi-mode genetic-algorithm search across Type-0, Type-I, and Type-II configurations finds that a Type-II design $(m_p=4, m_s=0, m_i=1)$ at $w=592.0\,\mathrm{nm}$ and $h=270.0\,\mathrm{nm}$ achieves $P\approx0.350$ and a raw heralding efficiency of $95.9\%$ at $L=0.5\,\mathrm{mm}$, at the cost of narrower
+fabrication tolerances at longer lengths. In the same way that early-stage
+photon-pair source demonstrations motivate future group-velocity-matched or
+cavity-enhanced designs, the JSA purity ceilings identified here establish a clear
+roadmap: achieving high-purity, indistinguishable heralded single-photon emission in
+ultra-high-nonlinearity van der Waals platforms will require nondegenerate or
+group-velocity-matched \ce{NbOCl2} configurations. Thus, the NanoPhotoNet--MPM
+framework demonstrates a credible modal phase-matching design and analysis workflow,
+while providing the quantitative guidelines (active FDE boundary sampling, tolerance
+margins, and coupling taper integration) needed to guide future thin-film fabrication and
+characterization campaigns.
+

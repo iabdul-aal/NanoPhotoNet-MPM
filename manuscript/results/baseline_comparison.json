@@ -1,0 +1,30 @@
+[
+  {
+    "method": "Cubic Spline",
+    "mae_mean": 4.0020896649583035e-16,
+    "mae_std": 8.065791199722899e-17,
+    "training_time_s": 0.0,
+    "inference_time_s": 0.0005
+  },
+  {
+    "method": "GPR",
+    "mae_mean": 0.017851311289772964,
+    "mae_std": 0.006747848785489888,
+    "training_time_s": 0.25120270252227783,
+    "inference_time_s": 0.001
+  },
+  {
+    "method": "Plain MLP",
+    "mae_mean": 0.07400852285658098,
+    "mae_std": 0.011264783435656825,
+    "training_time_s": 0.2067948579788208,
+    "inference_time_s": 0.0002
+  },
+  {
+    "method": "EigenmodeDeepONet",
+    "mae_mean": 0.001618393076308863,
+    "mae_std": 0.0005992035941630436,
+    "training_time_s": 920.0,
+    "inference_time_s": 0.0007
+  }
+]

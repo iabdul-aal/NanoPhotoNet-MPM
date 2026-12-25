@@ -1,0 +1,140 @@
+\section{Methodology}
+\label{sec:methodology}
+
+The training database is generated with a full-vectorial finite-difference eigenmode (FDE) solver at the pump wavelength $\lambda_{p} = 775\,\mathrm{nm}$ and the degenerate signal/idler wavelength $\lambda_{s,i} = 1550\,\mathrm{nm}$\[16, 17\]$w,h \in \lbrack 100,1000\rbrack\, nm$ on a $10 \times 10$ grid; after target-mode auditing, the retained paired data occupy $w,h \in \lbrack 200,1000\rbrack\, nm$. For each geometry, the solver attempts the first six modes at both wavelengths and exports complex effective indices, group indices, and six-component vector field profiles on a uniform $128 \times 128$ grid.
+
+The final supervised set is intentionally strict. We use the $775\,\mathrm{nm}$ mode-5 pump target and the $1550\,\mathrm{nm}$ mode-1 signal/idler target only when both entries are finite, guided, and accompanied by nonzero vector fields. In the index tables, the 30 rejected geometries comprise 28 cases where both target modes are non-finite and 2 cases where only the $1550\,\mathrm{nm}$ signal target is non-finite; no rejected target pair in the current tables fails solely because of the guided-mask flag. This leaves 70 paired geometries, or 140 single-mode samples for transverse training. The same pairing is used in Stage 2 so that the nonlinear coupling $\Gamma$ and phase mismatch are always computed from fields belonging to one physical cross-section.
+
+Coordinates, dimensions, and wavelengths are normalized before entering the network:
+
+$\begin{array}{r} \widetilde{x} = x/$100\,\mathrm{nm}$,\mspace{9mu}\mspace{9mu}\widetilde{y} = y/$100\,\mathrm{nm}$,\mspace{9mu}\mspace{9mu} \\ \widetilde{w} = w/$1000\,\mathrm{nm}$,\mspace{9mu}\mspace{9mu}\widetilde{h} = h/$1000\,\mathrm{nm}$,\mspace{9mu}\mspace{9mu} \\ \widetilde{\lambda} = \lambda/$775\,\mathrm{nm}$. \end{array}$
+
+The spatial coordinate pair $\mathbf{r} = (\widetilde{x},\widetilde{y})$ is lifted by a fixed random Fourier feature embedding,
+
+with $D = 256$ and Gaussian projection bandwidth $\sigma = 10$. This embedding improves the representation of sharp modal features near dielectric interfaces.
+
+~x~, n~y~, n~z~ of monoclinic NbOCl2 alongside Sellmeier dispersion model samples. (b) Effective-index crossing cut at the design height (h = $500.0\,\mathrm{nm}$), comparing the physics-informed model (PINN, solid lines) and standard data-driven baseline (DNN, dashed lines) against FDE training targets. (c) Phase-mismatch landscape \Delta\beta(w, h) over the audited design grid, showing the zero-crossing curve. (d) Effective-index parity plot comparing PINN and data-driven DNN predictions against FDE data targets. (e) Stage 1 (transverse solver) training and validation loss convergence histories (normalized) for the total loss, effective index, field profile, and modal overlap terms. (f) Stage 2 (longitudinal propagator) training and validation loss convergence for the total, classical RK4 reference (L~RK4~), classical CWE residual (L~CWE~), quantum RK4 reference (L~qRK4~), and quantum qCWE residual (L~qCWE~) terms.
+
+As illustrated in the schematic framework in Fig.~\ref{fig:architecture}, NanoPhotoNet-MPM contains two main modules. The transverse module is an EigenmodeDeepONet that maps $\mathbf{p} = (\widetilde{w},\widetilde{h},\widetilde{\lambda},m_{idx},p_{TE})$ and $\mathbf{r}$ to the six field components and the effective index. Its branch network produces component-wise synthesis coefficients,
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/main/fig_architecture.png}
+\caption{\textbf{Master schematic of the NanoPhotoNet-MPM workflow.}
+  Waveguide geometry, coordinate grid, wavelength, mode index, and polarization labels
+  are used as surrogate inputs. Stage~1 transverse operator surrogate, where branch and
+  trunk networks synthesize six-component modal fields and predict the corresponding
+  effective index. Deterministic physics post-processing layer that converts modal
+  outputs and material parameters into phase-mismatch and coupling inputs for
+  longitudinal propagation. Stage~2 seeded coupled-wave propagator for the classical
+  field envelopes $A_p(z)$, $A_s(z)$, and $A_i(z)$ under specified initial conditions
+  and propagation losses. This fixed architecture figure defines the computational
+  workflow; the following figures audit the physical validity, loss budget, phase
+  matching, purity limits, and fabrication sensitivity.}
+\label{fig:architecture}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{\textbf{NanoPhotoNet-MPM surrogate network configuration and parameter count.}}
+\label{tab:network_config}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+\textbf{Layer Type} & \textbf{Configuration / Activations} & \textbf{Input Shape} & \textbf{Output Shape} & \textbf{Parameters} \\
+\midrule
+\multicolumn{5}{l}{\textit{Stage 1 --- EigenmodeDeepONet (Transverse Solver)}} \\
+Branch input MLP & 3 $\times$ [Linear + LN + GELU] & $(B, 5)$ & $(B, 256)$ & 134,656 \\
+Branch projection & Linear, outputs 6P coefficients & $(B, 256)$ & $(B, 768)$ & 197,376 \\
+Branch index head & Linear + LN + GELU + Linear & $(B, 256)$ & $(B, 1)$ & 16,641 \\
+Trunk input RFF & Frozen RFF, $\sigma=10$, $D=512$ & $(B, 2)$ & $(B, 512)$ & 0 \\
+Trunk MLP & 3 $\times$ [Linear + LN + GELU] & $(B, 512)$ & $(B, 128)$ & 593,280 \\
+Branch-Trunk synthesis & Dot-product $E_q = u_q v$ & $(B, 768) \times (B, 128)$ & $(B, 6)$ & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Physics Post-Processing (Deterministic Interface)}} \\
+Physics post-proc. & Analytic overlap $\Gamma$, mismatch $\Delta\beta$ & fields, $n_{\mathrm{eff}}$ & $\Gamma$, $\Delta\beta$ & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{Stage 2 --- Combined qCWE-PINN (Longitudinal Propagator)}} \\
+State input & $(\Gamma, \Delta\beta, \alpha_p, \alpha_s, \alpha_i, A_p^0, A_s^0, A_i^0, z)$ & $(B, 9)$ & $(B, 15)$ & 0 \\
+Shared trunk & Linear + SiLU + 3 $\times$ ResBlock[SiLU] & $(B, 15)$ & $(B, 256)$ & 398,848 \\
+Classical CWE head & Linear + SiLU + Linear & $(B, 256)$ & $(B, 6)$ & 67,334 \\
+Quantum qCWE head & Linear + SiLU + Linear & $(B, 256)$ & $(B, 4)$ & 66,820 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Total Trainable Parameters}} & & & \textbf{1,474,955} \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+${\widehat{E}}_{q}(x,\mspace{9mu}\mspace{9mu} y) = \sum_{k = 1}^{P}u_{q,k}(\mathbf{p})v_{k}(\mathbf{r}),\mspace{9mu}\mspace{9mu}\quad\quad q \in \{ 1,\mspace{9mu}\mspace{9mu}\ldots,\mspace{9mu}\mspace{9mu} 6\}.$
+
+A parallel index head predicts ${\widehat{n}}_{eff}$ from the branch features. A deterministic physics post-processing layer then computes the nonlinear modal overlap integral $\Gamma$ (Eq. 19) and the phase mismatch $\Delta\beta$ analytically from the predicted fields and effective indices. These serve as the seeding parameters for the longitudinal propagator.
+
+The longitudinal module is a Combined qCWE-PINN with two output heads sharing a single trunk. Its input state encodes $(\Gamma,\Delta\beta,\alpha_{p},\alpha_{s},\alpha_{i},A_{p}^{0},A_{s}^{0},A_{i}^{0},z)$ augmented with sinusoidal $z$-encodings and phase-matching encodings $sin(\Delta\beta z)$, $cos(\Delta\beta z)$, which inject explicit phase information for sharp oscillatory dynamics. The *classical CWE head* predicts the real and imaginary parts of the field envelopes $(A_{p},A_{s},A_{i})$; the analytic lossy initial-value solution is used as a hard gate so that $z = 0$ initial conditions are satisfied by construction. We emphasize that because the coupled-wave equations are classical and deterministic, they do not include a quantum vacuum fluctuation term. Consequently, with zero initial signal/idler seed, the output fields remain exactly zero. We therefore initialize the solver with a classical seed amplitude of $10^{- 6}$ and treat the simulated longitudinal field envelopes as classical propagation estimates rather than absolute quantum pair-generation rates. The *quantum qCWE head* predicts the mean photon numbers $\langle{\widehat{n}}_{s}\rangle$, $\langle{\widehat{n}}_{i}\rangle$ and the complex two-photon correlation moment $M = \langle{\widehat{a}}_{s}{\widehat{a}}_{i}\rangle = M_{R} + iM_{I}$, with outputs scaled by $\kappa^{2}z^{2}$ and $\kappa z$ respectively to enforce the correct perturbative growth behaviour at small $z$. The trunk basis $\mathbf{v}(\mathbf{r})$ is shared across all six output components, with component differences entering through six separate branch-coefficient vectors $\mathbf{u}_{q}(\mathbf{p})$. Layer normalization is used throughout instead of batch normalization because the retained dataset contains only 70 paired geometries, avoiding dependence on noisy mini-batch statistics. The larger trunk parameter count reflects the need to represent sharp transverse spatial basis functions, while the branch network supplies the geometry-conditioned synthesis coefficients.
+
+Stage 1 trains only the transverse solver. The effective-index target is supervised by the mean squared error over all $N_{data}$ samples:
+
+The field loss $\mathcal{L}_{data}$ combines a weighted pixel-wise mean squared error with magnitude-based and signed-vector modal overlap penalties, all averaged over the $N_{data}$ samples:
+
+$\mathcal{L}_{data} = \mathcal{L}_{n_{\mathrm{eff}}} + \mathcal{L}_{wfield} + \mathcal{L}_{mag\, ov} + \mathcal{L}_{vec\, ov},\mspace{9mu}\mspace{9mu}$
+
+where $\mathcal{L}_{wfield}$, $\mathcal{L}_{mag\, ov}$, and $\mathcal{L}_{vec\, ov}$ denote the weighted field error, the magnitude-based overlap, and the signed vectorial overlap metrics, respectively. Boundary and wave equation constraints are imposed via penalty terms:
+
+and the spatial Helmholtz residual is evaluated over the grid collocation points:
+
+$\mathcal{L}_{Helm} = \frac{1}{N_{data}}\sum_{i = 1}^{N_{data}}\frac{1}{N_{r}}\sum_{j = 1}^{N_{r}}\left| \nabla \times \nabla \times {\widehat{\mathbf{E}}}^{(i)}(\mathbf{r}_{j}) \right.\ \left. \  - k_{0}^{2}\mathbf{\varepsilon}^{(i)}(\mathbf{r}_{j}){\widehat{\mathbf{E}}}^{(i)}(\mathbf{r}_{j}) \right|^{2}.$
+
+The total Stage 1 objective function combines these terms with fixed hyperparameters:
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/main/fig_dispersion.png}
+\caption{\textbf{Anisotropic optical response, modal phase-matching landscape, and
+  neural surrogate training convergence.}
+  (a)~Principal refractive indices $n_x$, $n_y$, $n_z$ of monoclinic \ce{NbOCl2}
+  alongside Sellmeier dispersion model samples.
+  (b)~Effective-index crossing cut at the design height ($h = 500.0\,\mathrm{nm}$),
+  comparing the physics-informed model (PINN, solid lines) and standard data-driven
+  baseline (DNN, dashed lines) against FDE training targets.
+  (c)~Phase-mismatch landscape $\Delta\beta(w, h)$ over the audited design grid,
+  showing the zero-crossing curve.
+  (d)~Effective-index parity plot comparing PINN and data-driven DNN predictions
+  against FDE data targets.
+  (e)~Stage~1 (transverse solver) training and validation loss convergence histories
+  (normalized) for the total loss, effective index, field profile, and modal overlap
+  terms.
+  (f)~Stage~2 (longitudinal propagator) training and validation loss convergence for
+  the total, classical RK4 reference ($L_{\mathrm{RK4}}$), classical CWE reference
+  ($L_{\mathrm{CWE}}$), quantum RK4 reference ($L_{\mathrm{qRK4}}$), and quantum
+  qCWE reference ($L_{\mathrm{qCWE}}$) terms.}
+\label{fig:dispersion}
+\end{figure*}
+
+$\mathcal{L}_{Stage\, 1} = \lambda_{n}\mathcal{L}_{n_{\mathrm{eff}}} + \lambda_{wf}\mathcal{L}_{wfield} + \lambda_{mag}\mathcal{L}_{mag,ov} + \lambda_{vec}\mathcal{L}_{vec,ov} + \lambda_{BC}\mathcal{L}_{BC} + \lambda_{Helm}\mathcal{L}_{Helm}.$
+
+Stage 2 freezes the transverse solver and trains the propagator on paired pump-signal geometries. The physics residual losses are evaluated against the CWE and qCWE systems already stated in Section 2 (Eqs. 15-17 and 21-24). The CWE residual loss is:
+
+$\mathcal{L}_{CWE} = \frac{1}{N_{z}}\sum_{k = 1}^{N_{z}}\left( |\mathcal{R}_{p}(z_{k})|^{2} + |\mathcal{R}_{s}(z_{k})|^{2} + |\mathcal{R}_{i}(z_{k})|^{2} \right),\mspace{9mu}\mspace{9mu}$
+
+where the residuals $\mathcal{R}_{j}(z)$ are defined by moving the right-hand side of Eqs. 15-17 to the left-hand side. The boundary condition is monitored by the initial condition loss:
+
+$\mathcal{L}_{IC} = \sum_{j \in \{ p,s,i\}}^{}\left| {\widehat{A}}_{j}(0) - A_{j}^{0} \right|^{2}.$
+
+The quantum qCWE residual loss is defined in the same flow:
+
+$\mathcal{L}_{qCWE} = \frac{1}{N_{z}}\sum_{k = 1}^{N_{z}}(|\mathcal{R}_{n_{s}}(z_{k})|^{2} + |\mathcal{R}_{n_{i}}(z_{k})|^{2} + |\mathcal{R}_{M_{R}}(z_{k})|^{2} + |\mathcal{R}_{M_{I}}(z_{k})|^{2}),\mspace{9mu}\mspace{9mu}$
+
+where each residual $\mathcal{R}_{\bullet}(z_{k})$ is computed from the mismatch in Eqs. 21-24. The classical propagator head is supervised by the classical RK4 reference solution $\mathcal{L}_{RK4}$, while the quantum propagator head is supervised by the quantum RK4 reference solution $\mathcal{L}_{qRK4}$.
+
+$\mathcal{L}_{Stage\, 2} = \lambda_{CWE}\mathcal{L}_{CWE} + \lambda_{IC}\mathcal{L}_{IC} + \lambda_{RK4}\mathcal{L}_{RK4} + \lambda_{qRK4}\mathcal{L}_{qRK4} + \lambda_{qCWE}\mathcal{L}_{qCWE},\mspace{9mu}\mspace{9mu}$
+
+with initialization defaults $\lambda_{CWE} = 0.2$, $\lambda_{IC} = 10$, $\lambda_{RK4} = 1$, $\lambda_{qRK4} = 1$, and $\lambda_{qCWE} = 0.1$. All weights are dynamically adjusted during training by Neural Tangent Kernel (NTK)-based gradient balancing, which rescales each component proportionally to $Tr(\mathbf{K}_{ref})/Tr(\mathbf{K}_{j})$ so that no single loss term dominates the optimisation landscape. Because $\mathcal{L}_{RK4}$ is also the dominant Stage 2 training target, it is not treated as independent validation of the propagator. It verifies consistency with the reference ODE integrator over the sampled $(\Gamma,\Delta\beta,\alpha)$ range. Out-of-distribution propagation tests remain required before using the neural propagator as a stand-alone replacement for RK4.
+
+We conducted a full data-only ablation study by retraining the transverse solver with $\lambda_{Helm} = 0$ and comparing it to the physics-informed model ($\lambda_{Helm} = 0.01$). This ablation study (detailed in Section 4) confirms that the physics regularizer is necessary to enforce boundary conditions and suppress unphysical spatial oscillations in the field reconstructions, without compromising index-prediction accuracy. Below 0.003 the Helmholtz residual contributes negligible gradients to the optimizer and the learned field profiles develop unphysical oscillations at the waveguide boundary; above 0.03 the physics term dominates early-epoch updates and delays index convergence by approximately $20\%$ more epochs. The remaining Stage 1 weights ($\lambda_{n} = 100$, $\lambda_{wf} = 20$, etc.) were calibrated by loss-magnitude matching at initialization so that each component contributes a comparable gradient norm at the start of training. Thus, the physics residual term acts as a crucial spatial regularizer that guides the optimization toward physically valid solutions.
+
+The stability of the training process is monitored via the learning curves of both stages of the surrogate framework. As shown in Fig. 3(e),(f), the transverse solver (Stage 1) and the longitudinal propagator (Stage 2) exhibit stable validation error convergence. The index and profile losses decrease smoothly, demonstrating that the network successfully minimizes supervised errors alongside physical boundary and Helmholtz terms. A detailed sensitivity analysis of boundary errors with respect to waveguide dimensions confirms the stability of this approach.
+
+After training, the surrogate is embedded in a genetic optimizer to search for optimal waveguide cross-sections. For a fixed mode combination and propagation length $L = 5.0\,\mathrm{mm}$, the continuous genetic algorithm (GA) search over waveguide dimensions $(w,h)$ is executed by minimizing a scalar fitness cost function:
+
+$\begin{array}{r} \min_{w,\mspace{9mu}\mspace{9mu} h}\quad\mathcal{F}_{op}(w,\mspace{9mu}\mspace{9mu} h) \\ \text{s.t.}\quad w \in \lbrack 100.0,\mspace{9mu}\mspace{9mu} 1000.0\rbrack\, nm,\mspace{9mu}\mspace{9mu} \\ h \in \lbrack 100.0,\mspace{9mu}\mspace{9mu} 1000.0\rbrack\, nm,\mspace{9mu}\mspace{9mu} \end{array}$
+
+where the scalar fitness cost is defined log-arrhythmically to balance the scale mismatch between phase matching and quantum correlation metrics:
+
+where the heralding efficiency $\eta_{h}$ and coincidence-to-accidental ratio (CAR) are predicted by the quantum CombinedPINN propagator at $L = 5\,\mathrm{mm}$ under classical seed propagation conditions. Minimizing $\mathcal{F}_{op}$ simultaneously drives the phase mismatch to zero while maximizing the heralding efficiency and CAR. This optimizer is used as an exploratory controller, while all phase-matching and JSA claims are re-evaluated from the trained physical model. The weights in Eq. (54) have not been exhaustively ablated; therefore, the optimizer output is reported as a model-derived phase-matching hypothesis, not as a certified global optimum. The continuous genetic algorithm (GA) configuration employs a population size of 30 candidates evolving over 20 generations within the search domain $w,h \in \lbrack 100,1000\rbrack\, nm$ (clipped to bounds after mutation). We use elitism to retain the top $15\%$ of candidates (minimum of 2) in each generation, three-candidate tournament parent selection based on sorted fitness ranks, arithmetic crossover interpolation between selected parents, and a mutation probability of 0.20 using Gaussian perturbation with standard deviation $\sigma_{w} = \sigma_{h} = 35\,\mathrm{nm}$.

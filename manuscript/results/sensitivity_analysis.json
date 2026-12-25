@@ -1,0 +1,35 @@
+{
+  "design_point": {
+    "w_nm": 624.63,
+    "h_nm": 200.0
+  },
+  "width_tolerance": {
+    "db_at_pm": 3.865879001095891,
+    "db_at_minus_5nm": -16298.545871285722,
+    "db_at_plus_5nm": 16528.565671885386,
+    "lc_at_pm_m": 0.8126464001328602,
+    "lc_at_minus_5nm_m": 0.0001927529411764613,
+    "lc_at_plus_5nm_m": 0.00019007049467901208
+  },
+  "pump_retuning": {
+    "ddb_dw_rad_m2": 3284064211968.3325,
+    "ddb_dlambda_rad_m2": 1652658395068.7197,
+    "pump_retuning_nm_per_nm_width": -1.987140368371031
+  },
+  "index_perturbation": {
+    "w_shift_for_plus_0.01_index_diff_nm": -49.37379635078793,
+    "w_shift_for_minus_0.01_index_diff_nm": 49.37379635078793
+  },
+  "crystal_alignment": {
+    "2.0deg": {
+      "dn_pump": 0.001047197551196591,
+      "delta_beta_shift_rad_m": 8489.98228050692,
+      "width_shift_compensation_nm": -2.585205931591202
+    },
+    "5.0deg": {
+      "dn_pump": 0.002617993877991477,
+      "delta_beta_shift_rad_m": 21224.955701267296,
+      "width_shift_compensation_nm": -6.463014828978004
+    }
+  }
+}

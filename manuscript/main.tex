@@ -1,0 +1,137 @@
+%%
+%% NanoPhotoNet-MPM — main manuscript
+%% Journal: Optics and Laser Technology (Elsevier)
+%% Class:   cas-dc (CAS Bundle v2.4) — double column
+%%
+%% For the review/DOCX path (single-column, double-spaced):
+%%   Change fleqn to: [a4paper,fleqn,review]{cas-dc}
+%%
+\documentclass[a4paper,fleqn]{cas-dc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{styles/general-style}
+
+\sisetup{detect-all}
+
+%% -- Shorthand --
+\renewcommand{\abstractname}{ABSTRACT}
+
+%% -- Float spacing --
+\setlength{\floatsep}{4pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{4pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+
+%% ======================================================================
+\let\printorcid\relax
+\begin{document}
+\let\WriteBookmarks\relax
+
+%% -- Running heads --
+\shorttitle{}
+\shortauthors{I.I.~Abdulaal and O.A.M.~Abdelraouf}
+
+%% -- Title --
+\title[mode=title]{%
+  Surrogate-assisted inverse design of integrated
+  modal-phase-matched \ce{NbOCl2} biphoton quantum
+  light sources using physics-informed deep learning}
+
+%% -- Authors --
+\author[1]{Islam I. Abdulaal}
+\credit{Conceptualization, Methodology, Formal Analysis,
+        Data Curation, Writing (Original Draft), Visualization}
+
+\affiliation[1]{%
+  organization={Department of Electronics and Communication Engineering,
+                Alexandria University},
+  city={Alexandria},
+  postcode={21544},
+  country={Egypt}}
+
+\author[2]{Omar A. M. Abdelraouf}
+\cormark[1]
+\credit{Conceptualization, Supervision,
+        Writing (Review and Editing), Resources}
+
+\affiliation[2]{%
+  organization={Institute of Materials Research and Engineering (IMRE),
+                Agency for Science, Technology and Research (A*STAR)},
+  addressline={2 Fusionopolis Way \#08-03},
+  city={Singapore},
+  postcode={138634},
+  country={Singapore}}
+
+\cortext[cor1]{Corresponding author. Email address: \href{mailto:omar\_abdelrahman@a-star.edu.sg}{omar\_abdelrahman@a-star.edu.sg}}
+
+%% -- Abstract --
+\begin{abstract}
+Integrated quantum photonics requires chip-scale biphoton sources, but phase matching,
+nonlinear coupling, loss, and spectral purity are coupled in high-index anisotropic
+waveguides.
+We present NanoPhotoNet-MPM, a physics-informed neural surrogate for modal spontaneous
+parametric down-conversion (SPDC) in monoclinic \ce{NbOCl2} waveguides
+($d_{22} \approx 100\,\mathrm{pm\,V^{-1}}$).
+The framework couples a DeepONet transverse eigensolver, regularised by the
+full-vectorial Helmholtz equations, with a quantum coupled-wave-equation propagator
+trained on 70 audited finite-difference eigenmode geometries.
+The trained model predicts a degenerate phase-matched crossing at $w = 283.13\,\mathrm{nm}$
+and $h = 500.00\,\mathrm{nm}$ with an effective-index MAE of
+$(4.16 \pm 0.75) \times 10^{-3}$, outperforming Gaussian process regression and plain
+multi-layer perceptron baselines by one to two orders of magnitude while guaranteeing
+wave-equation consistency.
+Joint spectral amplitude analysis at the degenerate design yields a heralded purity of
+$P = 0.122$ ($K = 8.20$), limited by symmetry-enforced group-velocity mismatch.
+A multi-mode genetic-algorithm search across Type-0, Type-I, and Type-II SPDC
+configurations identifies a Type-II design $(m_p = 4,\, m_s = 0,\, m_i = 1)$ at
+$w = 592.0\,\mathrm{nm}$ and $h = 270.0\,\mathrm{nm}$ that reaches
+$P \approx 0.350$ at $L = 0.5\,\mathrm{mm}$ with $95.9\%$ idler survival under
+realistic propagation loss.
+The resulting framework is a generalizable surrogate-assisted design and active-learning
+guidance method for anisotropic van der Waals quantum photonic platforms.
+\end{abstract}
+
+
+%% -- Keywords --
+\begin{keywords}
+  spontaneous parametric down-conversion \sep
+  integrated quantum photonics \sep
+  modal phase matching \sep
+  physics-informed neural networks \sep
+  DeepONet \sep
+  \ce{NbOCl2} \sep
+  surrogate-assisted inverse design \sep
+  joint spectral amplitude
+\end{keywords}
+
+\maketitle
+
+%% ======================================================================
+%% Body
+%% ======================================================================
+
+\input{sections/introduction}
+
+\input{sections/methods}
+
+\input{sections/results_and_discussion}
+
+\FloatBarrier
+\input{sections/conclusion}
+
+\input{sections/backmatter}
+
+\printcredits
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

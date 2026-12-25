@@ -1,0 +1,12 @@
+{
+  "waveguide_length_mm": 20.0,
+  "width_start_nm": 430.421,
+  "width_end_nm": 450.421,
+  "height_nm": 190.0,
+  "fwhm_thz": 0.9289289289289289,
+  "purity": 0.18470259441294717,
+  "schmidt_number": 5.414109115133808,
+  "final_yield_s": 1.2816629781014244e-08,
+  "final_yield_i": 1.2816629781014244e-08,
+  "pump_depletion_percent": 90.00000061959969
+}

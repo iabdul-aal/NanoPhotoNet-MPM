@@ -1,0 +1,16 @@
+{
+  "material_absorption_775nm": {
+    "extinction_coefficient_kappa": 0.00385,
+    "absorption_coefficient_m1": 62426.48627778428,
+    "absorption_loss_dB_cm": 2711.147851505078
+  },
+  "waveguide_propagation_loss_used": {
+    "pump_dB_cm": 5.0,
+    "signal_dB_cm": 2.0
+  },
+  "reconciliation_notes": [
+    "The bulk extinction coefficient kappa = 0.00385 implies a bulk material absorption loss of ~2710 dB/cm.",
+    "In contrast, the waveguide propagation loss used in JSA calculations is 3-10 dB/cm.",
+    "This discrepancy is reconciled by noting that kappa = 0.00385 was measured in bulk crystals or unguided thin-films where scattering, substrate leakage, or defect absorption dominates at 775nm, whereas device-grade waveguides require cladding engineering (e.g. hBN encapsulation) to suppress scattering and leakage to < 5 dB/cm."
+  ]
+}

@@ -1,0 +1,72 @@
+\subsection{Spontaneous Parametric Down-Conversion State and JSA Derivation}
+\label{supp:jsa_schmidt}
+
+Under weak nonlinear excitation, the spontaneous parametric down-conversion (SPDC) quantum state $|\psi\rangle$ generated in a monoclinic \ce{NbOCl2} waveguide is written in the frequency domain as:
+\begin{equation}
+  \ket{\psi} = \ket{\mathrm{vac}} + \iint d\omega_s \, d\omega_i \, f(\omega_s, \omega_i) \hat{a}_s^\dagger(\omega_s) \hat{a}_i^\dagger(\omega_i) \ket{\mathrm{vac}},
+  \label{eq:supp_quantum_state}
+\end{equation}
+where $\hat{a}_s^\dagger$ and $\hat{a}_i^\dagger$ are the creation operators for the signal and idler modes, and $f(\omega_s, \omega_i)$ is the Joint Spectral Amplitude (JSA).
+
+To derive the JSA from first principles, we integrate the second-order nonlinear polarization over the active interaction volume along the waveguide axis $z \in [0, L]$. Accounting for linear modal propagation losses ($\alpha_j$) and modal coupling coefficients ($K$), the JSA is formulated as:
+\begin{equation}
+  \begin{aligned}
+    f(\omega_s, \omega_i) = {}& C \, E_p(\omega_s+\omega_i) \int_0^L K(z;\omega_s,\omega_i) A_p(0,\omega_s+\omega_i) \\
+    & \times \exp\left[ i\Delta\beta(\omega_s,\omega_i) \, z \right] \exp\left[ -\frac{\alpha_p z}{2} - \frac{\alpha_s(L-z)}{2} - \frac{\alpha_i(L-z)}{2} \right] \, dz,
+  \end{aligned}
+  \label{eq:supp_jsa_integral}
+\end{equation}
+where $C$ is a normalization constant, $E_p(\omega)$ is the pump spectral envelope (typically modeled as a Gaussian function $E_p(\omega_p) \propto \exp[-(\omega_p - \omega_p^0)^2 / (2 \sigma_p^2)]$), $A_p(0,\omega_p)$ is the input pump amplitude envelope, and $\Delta\beta(\omega_s, \omega_i)$ is the intermodal phase mismatch. For degenerate operations ($\omega_s^0 = \omega_i^0 = \omega_p^0/2$), we expand the mismatch as:
+\begin{equation}
+  \Delta\beta(\omega_s, \omega_i) \approx \Delta\beta_0 + \left( \beta_{1,p} - \beta_{1,s} \right) \delta\omega_s + \left( \beta_{1,p} - \beta_{1,i} \right) \delta\omega_i,
+\end{equation}
+with GVM terms represented by $v_{g,p}^{-1} - v_{g,s/i}^{-1}$. If we assume uniform coupling ($K(z) \to K$) and negligible propagation losses ($\alpha_j \to 0$), the spatial integral in Eq.~(\ref{eq:supp_jsa_integral}) can be integrated analytically to yield:
+\begin{equation}
+  f(\omega_s, \omega_i) = E_p(\omega_s + \omega_i) \cdot \phi(\omega_s, \omega_i),
+\end{equation}
+where the phase-matching function $\phi(\omega_s, \omega_i)$ is given by:
+\begin{equation}
+  \phi(\omega_s, \omega_i) = \text{sinc}\left(\frac{\Delta\beta(\omega_s, \omega_i) L}{2}\right) \exp\left(i \frac{\Delta\beta(\omega_s, \omega_i) L}{2}\right).
+\end{equation}
+
+\subsection{Heralding Efficiency with Channel Losses}
+
+In integrated quantum light sources, heralding a single photon in the idler channel is achieved by detecting its conjugate signal photon. The heralding efficiency $\eta_{h,i}$ of the idler photon is bounded by linear propagation losses and detector efficiencies. We express the heralding efficiency formally as:
+\begin{equation}
+  \eta_{h,i} = \eta_{\text{channel}, i} \cdot \frac{\displaystyle\iint d\omega_s \, d\omega_i \, |f(\omega_s, \omega_i)|^2}{\displaystyle\int d\omega_s \left[ \displaystyle\int d\omega_i \, |f(\omega_s, \omega_i)|^2 \right]} = e^{-\alpha_i L} \cdot \frac{\mathcal{I}_{\text{coinc}}}{\mathcal{I}_{\text{single}}},
+  \label{eq:supp_heralding_efficiency}
+\end{equation}
+where $\eta_{\text{channel}, i} = e^{-\alpha_i L}$ represents the transmission of the idler waveguide of length $L$. To maximize heralding efficiency, the modal propagation loss $\alpha_i$ must be minimized, and the spectral correlation of the JSA must be carefully engineered to prevent modal filtering losses.
+
+\subsection{Schmidt Decomposition and Spectral Purity Condition}
+
+To quantify the spectral entanglement (correlation) and the heralded single-photon purity, we discretize the JSA $f(\omega_s, \omega_i)$ on a fine $N \times N$ frequency grid to form a matrix $\mathbf{F} \in \mathbb{C}^{N \times N}$. We perform a Schmidt decomposition, which mathematically corresponds to a singular value decomposition (SVD) of $\mathbf{F}$:
+\begin{equation}
+  f(\omega_s, \omega_i) = \sum_{k=1}^\infty \sqrt{\lambda_k} \phi_k(\omega_s) \psi_k(\omega_i),
+  \label{eq:supp_schmidt}
+\end{equation}
+where the Schmidt eigenvalues $\lambda_k$ are real, non-negative, and satisfy the normalization condition $\sum_{k=1}^\infty \lambda_k = 1$. The functions $\{\phi_k\}$ and $\{\psi_k\}$ form orthonormal basis sets for the signal and idler spectral modes.
+
+In the numerical evaluation, the JSA matrix $\mathbf{F}$ is discretized on a uniform frequency grid of size $256 \times 256$ points spanning a range of $\pm 10\,\text{THz}$ around the carrier degeneracy frequencies. For the lossy propagation case, the spatial integral in Eq.~\eqref{eq:supp_jsa_integral} is integrated numerically using a composite Simpson's rule with $N_z = 500$ spatial steps along the propagation axis. The singular-value decomposition of the discretized JSA matrix $\mathbf{F}$ yields the Schmidt eigenvalues $\lambda_k$ and the spectral purity $P = \sum_k \lambda_k^2$. This ensures that both the analytical lossless phase-matching limits and the realistic lossy profiles are resolved with high numerical precision.
+
+The degree of spectral entanglement is quantified by the Schmidt number $K$:
+\begin{equation}
+  K = \frac{1}{\sum_{k=1}^\infty \lambda_k^2}.
+  \label{eq:supp_schmidt_number}
+\end{equation}
+The spectral purity $P$ of the heralded single-photon state is defined as the reciprocal of the Schmidt number:
+\begin{equation}
+  P = \frac{1}{K} = \sum_{k=1}^\infty \lambda_k^2.
+\end{equation}
+A completely unentangled, spectrally pure state yields $K = 1.0$ and $P = 1.0$. Heralding a signal photon in such a state yields a pure, single-mode idler state without requiring narrow spectral filtering, which would otherwise destroy heralding efficiency.
+
+To achieve the ideal purity condition $P=1.0$, the Joint Spectral Amplitude must factorize: $f(\omega_s, \omega_i) = F_s(\omega_s) F_i(\omega_i)$. This condition is physically achieved by group-velocity matching (GVM) and dispersion engineering. Specifically, the orientation angle $\theta_{\text{JSA}}$ of the phase-matching ellipse in frequency space is determined by:
+\begin{equation}
+  \tan\theta_{\text{JSA}} = -\frac{\beta_{1,p} - \beta_{1,s}}{\beta_{1,p} - \beta_{1,i}}.
+\end{equation}
+The spectral purity is maximized ($P \to 1$) when GVM parameters satisfy the asymmetric matching condition:
+\begin{equation}
+  \beta_{1,p}(\omega_p) = \beta_{1,s}(\omega_s) \quad \text{or} \quad \beta_{1,p}(\omega_p) = \beta_{1,i}(\omega_i),
+  \label{eq:supp_purity_gvm}
+\end{equation}
+forcing $\theta_{\text{JSA}} = 0^\circ$ or $90^\circ$. Under this GVM-engineered condition, the phase-matching ellipse is aligned parallel to the frequency axes, allowing the pump envelope and the phase-matching function to factorize cleanly. The degenerate calculation at the continuous model zero ($w=693.49\nm$, $h=200\nm$) gives $P=0.1186$ in both the lossless and representative lossy calculations. This is close to the maximum purity found over the audited degenerate grid (0.122), so the selected point is a strong phase-matching solution within the current design family, while high-purity biphoton generation still requires a subsequent GVM-aware or nondegenerate design search.

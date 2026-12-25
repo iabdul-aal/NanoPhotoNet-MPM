@@ -1,0 +1,108 @@
+\subsection{Biaxial Anisotropy and First-Principles Coordinate Rotation}
+\label{supp:material_model}
+
+To evaluate the rotated dielectric tensor $\boldsymbol{\varepsilon}_r$ introduced in the previous section, we must model the crystal structure and permittivity axes of the waveguide core. Niobium oxide dichloride (\ce{NbOCl2}) crystallises in a monoclinic phase belonging to the space group $C2$ (No.~5, Point Group 2). Its bulk lattice parameters are $a = 13.53\,\text{\AA}$, $b = 3.92\,\text{\AA}$, $c = 6.74\,\text{\AA}$, and monoclinic angle $\beta = 105.03^\circ$. The principal dielectric tensor in the crystal coordinate frame $(x', y', z')$ is diagonal:
+\begin{equation}
+  \boldsymbol{\varepsilon}_{r,\mathrm{crystal}}(\omega) = \begin{pmatrix}
+    n_x^2(\omega) & 0 & 0 \\
+    0 & n_y^2(\omega) & 0 \\
+    0 & 0 & n_z^2(\omega)
+  \end{pmatrix},
+  \label{eq:supp_eps_crystal}
+\end{equation}
+where the principal refractive indices $n_x$, $n_y$, and $n_z$ represent the strong biaxial anisotropy of the material. The dispersion of the principal indices is modeled using the same single-pole Sellmeier baseline used in the main text:
+\begin{equation}
+  n_j^2(\lambda) = A_j + \frac{B_j \lambda^2}{\lambda^2 - C_j}, \qquad j\in\{x,y,z\},
+  \label{eq:supp_sellmeier}
+\end{equation}
+where the Sellmeier coefficients for monoclinic \ce{NbOCl2} are detailed in Table~\ref{tab:supp_sellmeier_coefs}. These parameters are representative fits to bulk crystal dispersion curves reported in the \ce{NbOCl2} optical literature. They serve as a baseline material model, not a thin-film calibration; experimental spectroscopic ellipsometry on transferred flakes is required prior to fabrication-facing design.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Representative bulk-baseline Sellmeier coefficients for monoclinic \ce{NbOCl2}.}}
+\label{tab:supp_sellmeier_coefs}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\linewidth}{l Y Y Y}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Axis} & \textbf{$A_j$} & \textbf{$B_j$} & \textbf{$C_j$ ($\si{\micro\metre}^2$)} \\
+\midrule
+$x$-axis & 4.52 & 2.10 & 0.088 \\
+\rowcolor{gray!5}
+$y$-axis & 4.20 & 1.85 & 0.082 \\
+$z$-axis & 4.35 & 1.98 & 0.085 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To engineer intermodal phase matching and optimize the spatial overlap between higher-order pump modes and lower-order signal/idler modes, the crystal flake is tilted by an angle $\theta_{\mathrm{tilt}}$ in the $x-y$ plane of the waveguide. The rotated permittivity tensor in the waveguide coordinate frame $(x, y, z)$ is given by the orthogonal transformation:
+\begin{equation}
+  \boldsymbol{\varepsilon}_r(\theta_{\mathrm{tilt}}) = \mathbf{R}_z(\theta_{\mathrm{tilt}}) \boldsymbol{\varepsilon}_{r,\mathrm{crystal}} \mathbf{R}_z^T(\theta_{\mathrm{tilt}}),
+\end{equation}
+where $\mathbf{R}_z(\theta_{\mathrm{tilt}})$ is the rotation matrix about the $z$-axis:
+\begin{equation}
+  \mathbf{R}_z(\theta_{\mathrm{tilt}}) = \begin{pmatrix}
+    \cos\theta_{\mathrm{tilt}} & -\sin\theta_{\mathrm{tilt}} & 0 \\
+    \sin\theta_{\mathrm{tilt}} & \cos\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & 1
+  \end{pmatrix}.
+\end{equation}
+Executing the matrix multiplication step-by-step:
+\begin{align}
+  \boldsymbol{\varepsilon}_r(\theta_{\mathrm{tilt}}) &= \begin{pmatrix}
+    \cos\theta_{\mathrm{tilt}} & -\sin\theta_{\mathrm{tilt}} & 0 \\
+    \sin\theta_{\mathrm{tilt}} & \cos\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & 1
+  \end{pmatrix}
+  \begin{pmatrix}
+    n_x^2 & 0 & 0 \\
+    0 & n_y^2 & 0 \\
+    0 & 0 & n_z^2
+  \end{pmatrix}
+  \begin{pmatrix}
+    \cos\theta_{\mathrm{tilt}} & \sin\theta_{\mathrm{tilt}} & 0 \\
+    -\sin\theta_{\mathrm{tilt}} & \cos\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & 1
+  \end{pmatrix} \nonumber \\
+  &= \begin{pmatrix}
+    n_x^2\cos\theta_{\mathrm{tilt}} & -n_y^2\sin\theta_{\mathrm{tilt}} & 0 \\
+    n_x^2\sin\theta_{\mathrm{tilt}} & n_y^2\cos\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & n_z^2
+  \end{pmatrix}
+  \begin{pmatrix}
+    \cos\theta_{\mathrm{tilt}} & \sin\theta_{\mathrm{tilt}} & 0 \\
+    -\sin\theta_{\mathrm{tilt}} & \cos\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & 1
+  \end{pmatrix} \nonumber \\
+  &= \begin{pmatrix}
+    n_x^2\cos^2\theta_{\mathrm{tilt}} + n_y^2\sin^2\theta_{\mathrm{tilt}} & (n_x^2 - n_y^2)\sin\theta_{\mathrm{tilt}}\cos\theta_{\mathrm{tilt}} & 0 \\
+    (n_x^2 - n_y^2)\sin\theta_{\mathrm{tilt}}\cos\theta_{\mathrm{tilt}} & n_x^2\sin^2\theta_{\mathrm{tilt}} + n_y^2\cos^2\theta_{\mathrm{tilt}} & 0 \\
+    0 & 0 & n_z^2
+  \end{pmatrix}.
+  \label{eq:supp_eps_rotated_expanded}
+\end{align}
+The non-zero off-diagonal elements $\varepsilon_{xy} = \varepsilon_{yx} = (n_x^2 - n_y^2)\sin\theta_{\mathrm{tilt}}\cos\theta_{\mathrm{tilt}}$ couple the transverse electric field components $E_x$ and $E_y$. Because bulk \ce{NbOCl2} is highly anisotropic ($|n_x - n_y| \approx 0.124$ at $\lambda_p$), this off-diagonal term is extremely large, peaking at $\theta_{\mathrm{tilt}} = 45^\circ$. This coupling necessitates a full-vectorial electromagnetic model rather than scalar or semi-vectorial approximations.
+
+\subsection{Nonlinear Susceptibility Tensor Projection}
+
+The second-order nonlinear polarization $\mathbf{P}^{(2)}$ is governed by the $d$-tensor in Voigt notation:
+\begin{equation}
+  \begin{pmatrix}
+    P_x^{(2)} \\ P_y^{(2)} \\ P_z^{(2)}
+  \end{pmatrix} = 2 \varepsilon_0 \begin{pmatrix}
+    0 & 0 & 0 & d_{14} & 0 & d_{16} \\
+    d_{21} & d_{22} & d_{23} & 0 & d_{25} & 0 \\
+    0 & 0 & 0 & d_{34} & 0 & d_{36}
+  \end{pmatrix} \begin{pmatrix}
+    E_x^2 \\ E_y^2 \\ E_z^2 \\ 2E_y E_z \\ 2E_x E_z \\ 2E_x E_y
+  \end{pmatrix}.
+  \label{eq:supp_voigt_pol_expanded}
+\end{equation}
+For Space Group $C2$, the unique monoclinic axis is parallel to the $y$-axis of the crystal coordinate system. The dominant nonlinear susceptibility is along the $d_{22}$ component, with a measured magnitude of $d_{22} \approx 100\,\mathrm{pm/V}$. Under an in-plane tilt angle $\theta_{\mathrm{tilt}}$, the effective nonlinear polarization projected into the waveguide coordinates $(x,y,z)$ is obtained by rotating both the electric fields and the polarization:
+\begin{equation}
+  \mathbf{P}^{(2)}_{\text{waveguide}} = \mathbf{R}_z(\theta_{\mathrm{tilt}}) \mathbf{P}^{(2)}_{\text{crystal}}\left(\mathbf{R}_z^T(\theta_{\mathrm{tilt}})\mathbf{E}_{\text{waveguide}}\right).
+\end{equation}
+For a $45^\circ$ tilt angle, the dominant $d_{22}$ component projects heavily into the transverse $x-y$ plane, maximizing the vectorial spatial overlap $\Theta$ between the $\text{TE}_{10}$ pump and the fundamental $\text{TE}_{00}$ signal and idler modes.
+

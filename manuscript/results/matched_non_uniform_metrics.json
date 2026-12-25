@@ -1,0 +1,22 @@
+{
+  "uniform": {
+    "yield": 2.130667259877328e-12,
+    "purity": 0.010418995337178296,
+    "schmidt_number": 95.97854376915606
+  },
+  "matched_non_uniform": {
+    "yield": 2.109795592622657e-12,
+    "purity": 0.02118349306293735,
+    "schmidt_number": 47.20656772841682
+  },
+  "unmatched_taper_x": {
+    "yield": 2.989343658573461e-14,
+    "purity": 0.03615318056514643,
+    "schmidt_number": 27.66008368746546
+  },
+  "unmatched_taper_y": {
+    "yield": 2.0598844107456987e-14,
+    "purity": 0.0450023975148999,
+    "schmidt_number": 22.221038327322646
+  }
+}

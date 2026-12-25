@@ -1,0 +1,33 @@
+{
+  "sampled_phase_match_w_nm": 700.0000000000001,
+  "sampled_phase_match_h_nm": 200.00000000000003,
+  "sampled_delta_beta_rad_m": 87253.0,
+  "sampled_Gamma": 0.33620190620422363,
+  "sampled_relative_yield_5mm": 2.2740419097571543e-06,
+  "continuous_zero": {
+    "axis": "width",
+    "w_nm": 283.13271701331365,
+    "h_nm": 500.00000000000006,
+    "Gamma": 0.07855988293886185,
+    "delta_beta_rad_m": -1.0,
+    "edge": [
+      1,
+      4,
+      2,
+      4
+    ]
+  },
+  "continuous_zero_pair_yield_5mm": 0.006171655207367677,
+  "best_grid_yield_w_nm": 600.0000000000001,
+  "best_grid_yield_h_nm": 200.00000000000003,
+  "best_grid_yield": 3.0717143655953164e-06,
+  "width_acceptance_fwhm_nm": 0.07250929372162318,
+  "width_acceptance_left_nm": 283.09638914982617,
+  "width_acceptance_right_nm": 283.1688984435478,
+  "pump_acceptance_fwhm_nm": 0.6267539426194162,
+  "pump_acceptance_left_nm": 774.6867493668685,
+  "pump_acceptance_right_nm": 775.3135033094879,
+  "pump_acceptance_peak_nm": 775.0,
+  "length_response_5mm_9db_total": 0.15181158250082083,
+  "loss_penalty_5mm_9db_vs_lossless": 0.6096837031940053
+}

@@ -1,0 +1,72 @@
+[
+    {
+        "design": "Type-0 (4,0,0)",
+        "length_mm": 5.0,
+        "ref_classical_as": 0.0008912510820664465,
+        "ref_quantum_ns": 5.428923373074213e-07,
+        "cwe_class_as": 0.0007991682505235076,
+        "cwe_class_err": 10.33186196301008,
+        "quant_ns": 3.8090158804848784e-10,
+        "quant_err": 99.92983846669532,
+        "comb_class_as": 0.0008890065364539623,
+        "comb_class_err": 0.25184211920169947,
+        "comb_quant_ns": 5.412159111983783e-07,
+        "comb_quant_err": 0.30879531609480937
+    },
+    {
+        "design": "Type-0 (5,0,0)",
+        "length_mm": 5.0,
+        "ref_classical_as": 0.0008912510820664465,
+        "ref_quantum_ns": 4.149054291247012e-07,
+        "cwe_class_as": 0.00079871725756675,
+        "cwe_class_err": 10.382464196862284,
+        "quant_ns": 2.7390256729376006e-10,
+        "quant_err": 99.93398433761843,
+        "comb_class_as": 0.0008886397117748857,
+        "comb_class_err": 0.29300051849655984,
+        "comb_quant_ns": 4.142009686347592e-07,
+        "comb_quant_err": 0.16978820726162774
+    },
+    {
+        "design": "Type-I (2,0,0)",
+        "length_mm": 5.0,
+        "ref_classical_as": 0.0008912511984817684,
+        "ref_quantum_ns": 6.427052881008422e-07,
+        "cwe_class_as": 0.0007995349587872624,
+        "cwe_class_err": 10.290728343562739,
+        "quant_ns": 4.695790978281877e-10,
+        "quant_err": 99.92693710375158,
+        "comb_class_as": 0.0008892675978131592,
+        "comb_class_err": 0.22256359060029013,
+        "comb_quant_ns": 6.399520771083189e-07,
+        "comb_quant_err": 0.42837845642422195
+    },
+    {
+        "design": "Type-II (4,0,1)",
+        "length_mm": 0.5,
+        "ref_classical_as": 0.0009885532781481743,
+        "ref_quantum_ns": 4.964283206732034e-09,
+        "cwe_class_as": 0.0009913737885653973,
+        "cwe_class_err": 0.28531698589949045,
+        "quant_ns": 9.36013527970403e-13,
+        "quant_err": 99.98114504171114,
+        "comb_class_as": 0.0009891553781926632,
+        "comb_class_err": 0.06090719213604773,
+        "comb_quant_ns": 4.5412971161340465e-09,
+        "comb_quant_err": 8.520587423867736
+    },
+    {
+        "design": "Type-II (4,0,1) @ 5mm",
+        "length_mm": 5.0,
+        "ref_classical_as": 0.0008912510820664465,
+        "ref_quantum_ns": 4.33008239042465e-07,
+        "cwe_class_as": 0.0007987802382558584,
+        "cwe_class_err": 10.37539764845907,
+        "quant_ns": 2.8855184908138654e-10,
+        "quant_err": 99.93336111808877,
+        "comb_class_as": 0.0008886940777301788,
+        "comb_class_err": 0.28690055896920347,
+        "comb_quant_ns": 4.32193104416001e-07,
+        "comb_quant_err": 0.1882492185983664
+    }
+]

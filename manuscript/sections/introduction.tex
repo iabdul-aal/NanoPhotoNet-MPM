@@ -1,0 +1,130 @@
+% Introduction — NanoPhotoNet-MPM
+% Following the research-paper-writing skill:
+%   Part 1: Task and application (Version 2: application first)
+%   Part 2: Technical challenge for previous methods (Version 3: novel task)
+%   Part 3: Pipeline introduction (Version 1: one framework, multiple advantages)
+%
+% Writing rules enforced:
+%   - One paragraph = one message; first sentence states it
+%   - No subsection headers
+%   - No ampersand (&) in prose
+%   - No em dashes in prose
+%   - No equations except eq:intro_pm
+%   - SI pointer: Supplementary Notes S16--S17
+
+\section{Introduction}
+\label{sec:intro}
+
+Integrated quantum photonic sources that generate entangled photon pairs on a chip are
+central to quantum communication, linear-optical quantum computing, and quantum sensing
+below the standard quantum limit~\cite{Zhao2020,Saravi2021,Dutt2024}.
+Spontaneous parametric down-conversion (SPDC) is the dominant mechanism: a single pump
+photon at angular frequency $\omega_\mathrm{p}$ splits into a signal--idler pair satisfying
+$\omega_\mathrm{p} = \omega_\mathrm{s} + \omega_\mathrm{i}$, subject to the momentum-conservation phase-matching
+constraint
+\begin{equation}
+  \Delta\beta(\omega_\mathrm{s},\omega_\mathrm{i})
+  = \beta_\mathrm{p}(\omega_\mathrm{s} + \omega_\mathrm{i}) - \beta_\mathrm{s}(\omega_\mathrm{s}) - \beta_\mathrm{i}(\omega_\mathrm{i})
+  \approx 0,
+  \label{eq:intro_pm}
+\end{equation}
+where $\beta_j(\omega) = n_{\mathrm{eff},j}(\omega)\,\omega/c$ is the propagation
+constant of mode $j$.
+Integrated waveguides are attractive because tight mode confinement raises the effective
+nonlinear interaction strength by orders of magnitude compared to bulk crystals, yet that
+same confinement makes $\Delta\beta$ acutely sensitive to cross-sectional geometry: a
+10\,nm ridge-width variation can shift the phase mismatch by $10^5\,\mathrm{rad/m}$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/main/fig_toc.png}
+  \caption{\textbf{Overview of the surrogate-assisted inverse design framework and
+    integrated modal-phase-matched \ce{NbOCl2} biphoton quantum light source.}
+    The three-dimensional schematic shows the asymmetric directional coupler (ADC)
+    layout patterned on a \ce{SiO2} substrate.
+    Waveguide~1 (narrow, width $W_1$, height $h$) couples a $775\,\mathrm{nm}$ pump laser
+    ($\mathrm{TE}_{00}$) into Waveguide~2 (wide, optimised width
+    $W_2^* = 283.13\,\mathrm{nm}$, height $h^* = 500.00\,\mathrm{nm}$,
+    separated by a gap $g$) to excite the higher-order mode
+    ($\mathrm{TE}_{10}$), which down-converts into signal and idler photon pairs
+    at $1550\,\mathrm{nm}$ via SPDC.
+    The insets show the computational design workflow (top) and the
+    two-dimensional waveguide cross-section parameters (bottom).}
+  \label{fig:toc}
+\end{figure*}
+
+Niobium oxychloride (\ce{NbOCl2}) is a compelling platform for integrated nonlinear
+quantum photonics because its in-plane second-order nonlinear coefficient
+$d_{22} \approx 100\,\mathrm{pm\,V^{-1}}$ is roughly one order of magnitude larger
+than thin-film lithium niobate (TFLN, $d_\mathrm{eff} \approx 15\,\mathrm{pm\,V^{-1}}$)
+and comparable to AlGaAs~\cite{Guo2023,Zhao2020,Dhyani2024}.
+The monoclinic crystal symmetry (space group $C2$) produces strong biaxial anisotropy
+and off-diagonal permittivity components that hybridise the guided modes, making
+full-vectorial electromagnetic modelling a strict requirement rather than an
+approximation~\cite{Guo2024,Ding2024,Lyu2025,Chu2024}.
+Modal phase matching (MPM) between the higher-order pump mode ($\mathrm{TE}_{10}$) and
+the fundamental signal and idler modes ($\mathrm{TE}_{00}$) provides a
+geometry-tunable route to $\Delta\beta = 0$ without periodic domain
+inversion~\cite{AbdelraoufReconfigurable2025,Lyu2025}.
+Table~\ref{tab:pm_comparison} compares \ce{NbOCl2} against established integrated
+nonlinear photonic platforms.
+The complete crystallographic framework, rotated permittivity tensor, vectorial Helmholtz mode
+equations, and coupled-wave propagation governing this
+platform are provided in Notes S16 and S17 in SI.
+
+\begin{table*}[!t]
+\caption{\textbf{Integrated photon-pair source platforms: comparison.}
+  PM: phase matching; GVM: group-velocity mismatch; MPM: modal phase matching;
+  QPM: quasi-phase matching.
+  Typical purity is the heralded single-photon spectral purity.
+  The \ce{NbOCl2} loss entry is an estimated range for patterned thin films.}
+\label{tab:pm_comparison}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\textbf{Platform} & \textbf{PM} & \textbf{$d_\mathrm{eff}$ (pm/V)} &
+\textbf{Loss (dB/cm)} & \textbf{GVM} & \textbf{Purity} &
+\textbf{Key Limitation} \\
+\midrule
+4H-SiC       & MPM & $\sim$6.5  & 1--2          & High & N/A    & Low $d_\mathrm{eff}$, dispersion constraints \\
+TFLN         & QPM & $\sim$15   & $<$1          & Mod. & $>$0.95 & Periodic poling fabrication \\
+TFLN         & MPM & $\sim$4.6  & $<$1          & High & N/A    & Low $d_\mathrm{eff}$, dispersion constraints \\
+AlGaAs       & MPM & $\sim$100  & 1--3          & High & $>$0.8  & Sidewall loss, pump engineering \\
+GaP          & MPM & $\sim$70   & 2--5          & High & N/A    & Two-photon absorption \\
+AlN          & QPM & $\sim$5    & $<$1          & Mod. & N/A    & Low $d_\mathrm{eff}$ \\
+\ce{NbOCl2}  & MPM & $\sim$100  & est.\ 3--10   & High & 0.122  & Loss and fabrication unmeasured \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+Optimising phase matching, nonlinear coupling, spectral purity, and fabrication
+robustness simultaneously over a multi-dimensional geometric space demands
+automated surrogate-assisted search.
+A modest $10\times10$ finite-difference eigenmode (FDE) sweep at 5--10\,s per
+evaluation requires 17--33 hours of continuous CPU time.
+Physics-informed neural network (PINN) surrogates can reduce this cost by orders of
+magnitude while maintaining wave-equation consistency~\cite{Khan2024PINN,Xu2025,AbdulaalPINN2026,AbdelraoufPhysicsGuidedAI2025}.
+In contrast to pure data-driven regressors, which can extrapolate the effective-index
+dispersion past the modal cutoff and report physically meaningless crossings in
+unguided regions, PINNs embed the Helmholtz residual as a spatial regulariser that
+enforces evanescent field decay at every training step.
+While a recent experimental study demonstrated modal SPDC in an analogous platform,
+that work attributed efficiency discrepancies to geometry fluctuations without providing
+quantitative tolerance estimates, spectral-purity characterisation, or automated
+multi-objective optimisation~\cite{shi2025spontaneous}.
+
+We present NanoPhotoNet-MPM, a physics-informed neural surrogate framework
+for modal SPDC design in monoclinic \ce{NbOCl2} waveguides, illustrated
+in Fig.~\ref{fig:toc}.
+The framework builds an audited full-vectorial FDE dataset for 70 anisotropic
+ridge waveguide geometries, trains a dual-stage physics-regularised surrogate
+(transverse EigenmodeDeepONet plus longitudinal qCWE-PINN), and uses the trained
+model to predict the degenerate phase-matching crossing at $w^* = 283.13\,\mathrm{nm}$
+and $h^* = 500.00\,\mathrm{nm}$, map the fabrication tolerance landscape and
+pump-wavelength acceptance, and run a multi-mode genetic-algorithm optimisation
+over Type-0, Type-I, and Type-II SPDC configurations.
+The degenerate design yields a joint spectral purity $P = 0.122$, limited by
+symmetry-enforced group-velocity mismatch; the optimised multi-mode Type-II
+configuration reaches $P \approx 0.350$ at $L = 0.5\,\mathrm{mm}$ by bypassing
+this constraint.

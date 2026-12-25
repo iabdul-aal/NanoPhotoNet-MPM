@@ -1,0 +1,15 @@
+{
+  "device": "cpu",
+  "w_nm": 700.0000000000001,
+  "h_nm": 200.00000000000003,
+  "fde_delta_beta_rad_m": 6590.809937911108,
+  "surrogate_delta_beta_rad_m": 40719.0,
+  "fde_neff_p": 1.5116908851609634,
+  "fde_neff_s": 1.5108779411760003,
+  "surrogate_neff_p": 1.5151301622390747,
+  "surrogate_neff_s": 1.5101076364517212,
+  "K": 0.3741633892059326,
+  "field_benchmark_status": "missing_profile_tensor",
+  "pump_field_overlap": null,
+  "signal_field_overlap": null
+}

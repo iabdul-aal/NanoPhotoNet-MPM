@@ -1,0 +1,12 @@
+{
+  "Gamma_continuous_zero": 0.07855988293886185,
+  "Gamma_sampled": 0.33620190620422363,
+  "d22_Gamma_pm_v": 7.855988293886185,
+  "relative_pair_rate_gain_zero_vs_sampled_5mm": 0.0546010899649716,
+  "pair_rate_power_law_slope": 1.0000000000000004,
+  "gvm_ps_per_mm": 3.5331519458062948,
+  "walkoff_5mm_ps": 17.665759729031475,
+  "pump_duration_1thz_ps": 0.15915494309189537,
+  "hom_visibility_upper_bound": 0.011332697956714573,
+  "hom_zero_delay_coincidence": 0.9886673020432855
+}

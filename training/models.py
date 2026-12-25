@@ -12,6 +12,7 @@
 # the License.
 
 import math
+import numpy as np
 
 
 
@@ -229,18 +230,143 @@ class CWEPINN(nn.Module):
 
 
 
-class UnifiedNanoPhotoNet(nn.Module):
-
-
-
-    def __init__(self, branch_in=5, trunk_in=2, hidden_dim=256, synthesis_dim=128, cwe_hidden_dim=128, rff_sigma=10.0):
-
+class ResBlock(nn.Module):
+    def __init__(self, dim, activation=nn.SiLU):
         super().__init__()
+        self.linear1 = nn.Linear(dim, dim)
+        self.linear2 = nn.Linear(dim, dim)
+        self.act = activation()
+        
+    def forward(self, x):
+        return x + self.linear2(self.act(self.linear1(self.act(x))))
 
+class CombinedPINN(nn.Module):
+    def __init__(self, in_features=15, hidden_dim=256, out_features=10):
+        super().__init__()
+        self.length_scale = 0.005
+        self.output_scale = 0.1
+        
+        self.input_layer = nn.Sequential(
+            nn.Linear(in_features, hidden_dim),
+            nn.SiLU()
+        )
+        self.res_blocks = nn.Sequential(
+            ResBlock(hidden_dim, nn.SiLU),
+            ResBlock(hidden_dim, nn.SiLU),
+            ResBlock(hidden_dim, nn.SiLU)
+        )
+        
+        self.class_head = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.SiLU(),
+            nn.Linear(hidden_dim, 6)
+        )
+        self.quant_head = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.SiLU(),
+            nn.Linear(hidden_dim, 4)
+        )
+        
+    def forward(self, state):
+        K = state[:, 0:1]
+        db = state[:, 1:2]
+        alpha = state[:, 2:5]
+        ic = state[:, 5:8]
+        z = state[:, 8:9]
+        
+        K_scaled = torch.clamp(K, 0.0, 5.0)
+        db_scaled = torch.clamp(db * 1e-06, -5.0, 5.0)
+        alpha_scaled = torch.clamp(alpha / 100.0, 0.0, 5.0)
+        ic_scaled = torch.clamp(ic, -2.0, 2.0)
+        z_scaled = torch.clamp(z / self.length_scale, 0.0, 4.0)
+        
+        base_features = [K_scaled, db_scaled, alpha_scaled, ic_scaled, z_scaled]
+        
+        z_enc = []
+        for n in range(1, 3):
+            val = n * np.pi * z / self.length_scale
+            z_enc.append(torch.sin(val))
+            z_enc.append(torch.cos(val))
+            
+        db_z = db * z
+        pm_enc = [torch.sin(db_z), torch.cos(db_z)]
+        
+        features = torch.cat(base_features + z_enc + pm_enc, dim=-1)
+        shared_feat = self.res_blocks(self.input_layer(features))
+        
+        class_feat = self.class_head(shared_feat)
+        quant_feat = self.quant_head(shared_feat)
+        
+        decay = torch.exp(-0.5 * alpha * z)
+        zeros = torch.zeros_like(z)
+        
+        base_classical = torch.cat([
+            ic[:, 0:1] * decay[:, 0:1], zeros,
+            ic[:, 1:2] * decay[:, 1:2], zeros,
+            ic[:, 2:3] * decay[:, 2:3], zeros
+        ], dim=-1)
+        
+        gate = torch.tanh(z / self.length_scale)
+        pred_classical = base_classical + gate * self.output_scale * class_feat
+        
+        scale_ns = (K * z) ** 2
+        scale_ni = (K * z) ** 2
+        scale_corr = (K * z)
+        
+        pred_quantum = torch.cat([
+            scale_ns * quant_feat[:, 0:1],
+            scale_ni * quant_feat[:, 1:2],
+            scale_corr * quant_feat[:, 2:3],
+            scale_corr * quant_feat[:, 3:4]
+        ], dim=-1)
+        
+        return torch.cat([pred_classical, pred_quantum], dim=-1)
+
+class QuantumPINN(nn.Module):
+    def __init__(self, in_features=6, hidden_dim=128, out_features=4):
+        super().__init__()
+        self.length_scale = 0.005
+        self.output_scale = 0.1
+        self.mlp = nn.Sequential(
+            nn.Linear(in_features, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.Tanh(),
+            nn.Linear(hidden_dim, out_features)
+        )
+        
+    def forward(self, state):
+        scaled = state.clone()
+        scaled[:, 0:1] = torch.clamp(state[:, 0:1], 0.0, 5.0)
+        scaled[:, 1:2] = torch.clamp(state[:, 1:2] * 1e-06, -5.0, 5.0)
+        scaled[:, 2:5] = torch.clamp(state[:, 2:5] / 100.0, 0.0, 5.0)
+        z = torch.clamp(state[:, 5:6], min=0.0)
+        scaled[:, 5:6] = torch.clamp(z / self.length_scale, 0.0, 4.0)
+        
+        raw = self.mlp(scaled)
+        K = state[:, 0:1]
+        scale_ns = (K * z) ** 2
+        scale_ni = (K * z) ** 2
+        scale_corr = (K * z)
+        
+        pred_quantum = torch.cat([
+            scale_ns * raw[:, 0:1],
+            scale_ni * raw[:, 1:2],
+            scale_corr * raw[:, 2:3],
+            scale_corr * raw[:, 3:4]
+        ], dim=-1)
+        return pred_quantum
+
+class UnifiedNanoPhotoNet(nn.Module):
+    def __init__(self, branch_in=5, trunk_in=2, hidden_dim=256, synthesis_dim=128, cwe_hidden_dim=128, rff_sigma=10.0, use_combined_pinn=False):
+        super().__init__()
         self.transverse_solver = EigenmodeDeepONet(branch_in, trunk_in, hidden_dim, synthesis_dim, rff_sigma=rff_sigma)
-
-        self.propagator = CWEPINN(in_features=9, hidden_dim=cwe_hidden_dim, out_features=6)
-
+        if use_combined_pinn:
+            self.propagator = CombinedPINN(in_features=15, hidden_dim=cwe_hidden_dim, out_features=10)
+        else:
+            self.propagator = CWEPINN(in_features=9, hidden_dim=cwe_hidden_dim, out_features=6)
         self.physics_converter = PhysicsConversionBlock()
 
 

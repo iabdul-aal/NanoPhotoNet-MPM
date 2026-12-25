@@ -1,0 +1,50 @@
+\section{Methods}
+\label{sec:methods}
+
+The NanoPhotoNet-MPM workflow is designed to model both the transverse mode profile and the longitudinal wave propagation using a unified deep neural operator framework. The results are reported with a strict separation between data supervision and design inference. The FDE database is used to train and benchmark the transverse neural eigensolver; the phase-matched geometry, tolerance curves, length response, and joint spectral amplitude (JSA) quantities are then evaluated from the trained neural framework. The FDE database configurations and audited training statistics are detailed in Note S17 in SI. This separate dataset audit prevents the paper-level design claim from being a direct lookup of the FDE table.
+
+The computational flow of the NanoPhotoNet-MPM model is structured as a two-stage process. Stage 1 utilizes a branch-trunk deep neural operator to encode the waveguide geometry, wavelength, mode index, and polarization parameters to predict the six-component transverse electric and magnetic fields alongside the effective index. The transverse solver is regularized by a physics-informed loss function that incorporates both the data-driven effective-index mismatch and the Helmholtz wave-equation residuals:
+\begin{equation}
+  \mathcal{L}_{\mathrm{Stage\, 1}} = \lambda_{n}\mathcal{L}_{n_{\mathrm{eff}}} + \lambda_{wf}\mathcal{L}_{\mathrm{wfield}} + \lambda_{BC}\mathcal{L}_{BC} + \lambda_{\mathrm{Helm}}\mathcal{L}_{\mathrm{Helm}},
+\end{equation}
+where $\mathcal{L}_{n_{\mathrm{eff}}}$ is the effective-index mean absolute error, $\mathcal{L}_{\mathrm{wfield}}$ is the modal field profile reconstruction error, $\mathcal{L}_{BC}$ represents the Dirichlet boundary conditions, and $\mathcal{L}_{\mathrm{Helm}}$ is the Helmholtz equation residual regularizer that enforces wave-equation consistency.
+
+Stage 2 embeds these modal parameters into a longitudinal coupled-wave propagator that calculates classical field envelopes and quantum photon-pair correlation dynamics. The propagator is trained by minimizing a joint loss function composed of classical and quantum coupled-wave equation residuals, initial condition boundary penalties, and supervision against integration references:
+\begin{equation}
+  \begin{aligned}
+    \mathcal{L}_{\mathrm{Stage\, 2}} = {} & \lambda_{\mathrm{CWE}}\mathcal{L}_{\mathrm{CWE}} + \lambda_{\mathrm{IC}}\mathcal{L}_{\mathrm{IC}} + \lambda_{\mathrm{RK4}}\mathcal{L}_{\mathrm{RK4}} \\
+    & + \lambda_{\mathrm{qRK4}}\mathcal{L}_{\mathrm{qRK4}} + \lambda_{\mathrm{qCWE}}\mathcal{L}_{\mathrm{qCWE}},
+  \end{aligned}
+\end{equation}
+where $\mathcal{L}_{\mathrm{CWE}}$ and $\mathcal{L}_{\mathrm{qCWE}}$ are the classical and quantum propagation residuals, $\mathcal{L}_{\mathrm{IC}}$ is the boundary initial condition loss, and $\mathcal{L}_{\mathrm{RK4}}$ and $\mathcal{L}_{\mathrm{qRK4}}$ represent the mean squared errors relative to Runge-Kutta numerical trajectories. The master schematic of this workflow is shown in Fig.~\ref{fig:architecture}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/main/fig_architecture.png}
+\caption{\textbf{Master schematic of the NanoPhotoNet-MPM workflow.}
+  Waveguide geometry, coordinate grid, wavelength, mode index, and polarization labels
+  are used as surrogate inputs. Stage~1 transverse operator surrogate, where branch and
+  trunk networks synthesize six-component modal fields and predict the corresponding
+  effective index. Deterministic physics post-processing layer that converts modal
+  outputs and material parameters into phase-mismatch and coupling inputs for
+  longitudinal propagation. Stage~2 seeded coupled-wave propagator for the classical
+  field envelopes $A_p(z)$, $A_s(z)$, and $A_i(z)$ under specified initial conditions
+  and propagation losses. This fixed architecture figure defines the computational
+  workflow; the following figures audit the physical validity, loss budget, phase
+  matching, purity limits, and fabrication sensitivity.}
+\label{fig:architecture}
+\end{figure*}
+
+\setcounter{figure}{2}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/main/fig_dispersion.png}
+\caption{\textbf{Anisotropic optical response, modal phase-matching landscape, and neural surrogate training convergence.}
+  (a)~Principal refractive indices $n_x$, $n_y$, $n_z$ of monoclinic \ce{NbOCl2} alongside Sellmeier dispersion model samples.
+  (b)~Effective-index crossing cut at the design height ($h = 500.0\,\mathrm{nm}$), comparing the physics-informed model (PINN, solid lines) and standard data-driven baseline (DNN, dashed lines) against FDE training targets.
+  (c)~Phase-mismatch landscape $\Delta\beta(w, h)$ over the audited design grid, showing the zero-crossing curve.
+  (d)~Effective-index parity plot comparing PINN and data-driven DNN predictions against FDE data targets.
+  (e)~Stage~1 (transverse solver) training and validation loss convergence histories (normalized) for the total loss, effective index, field profile, and modal overlap terms.
+  (f)~Stage~2 (longitudinal propagator) training and validation loss convergence for the total, classical RK4 reference ($L_{\mathrm{RK4}}$), classical CWE reference ($L_{\mathrm{CWE}}$), quantum RK4 reference ($L_{\mathrm{qRK4}}$), and quantum qCWE reference ($L_{\mathrm{qCWE}}$) terms.}
+\label{fig:dispersion}
+\end{figure*}

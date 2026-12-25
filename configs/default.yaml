@@ -1,0 +1,51 @@
+data_dir: ./data
+checkpoint_dir: ./checkpoints
+log_dir: ./logs
+results_dir: ./results
+wandb_project: nbocl2-spdc-pidl
+wandb_run_name: nbocl2_spdc_reproducible
+use_wandb: false
+use_tensorboard: false
+wavelength_pump: 7.75e-07
+wavelength_signal: 1.55e-06
+wavelength_idler: 1.55e-06
+num_modes: 6
+mode_combination: target
+width_range: [1.0e-07, 1.0e-06]
+height_range: [1.0e-07, 1.0e-06]
+length_range: [1.0e-06, 5.0e-04]
+field_size: 128
+length_samples: 3
+length_sampling: linspace
+fabrication_grid_nm: 1.0
+length_grid_um: 1.0
+batch_size: 4
+max_batch_size: 4
+learning_rate: 5.0e-04
+weight_decay: 1.0e-04
+num_epochs: 5000
+early_stopping_patience: 300
+gradient_clip_norm: 1.0
+gradient_accumulation_steps: 2
+num_workers: 0
+deterministic: true
+auto_hardware_tuning: true
+use_amp: false
+amp_init_scale: 16.0
+allow_tf32: true
+seed: 42
+collocation_points: 256
+boundary_points: 64
+z_points: 50
+collocation_sampling: sobol
+checkpoint_interval: 50
+loss_weights:
+  data_loss: 1.0
+  phase_match_loss: 0.5
+  gvm_loss: 0.1
+  kappa_loss: 1.0
+  efficiency_loss: 0.0
+  geom_reconstruct_loss: 2.0
+  pde_loss: 0.0
+  boundary_loss: 0.0
+  propagation_loss: 0.0

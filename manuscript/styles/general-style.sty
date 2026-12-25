@@ -1,0 +1,309 @@
+\ProvidesPackage{styles/general-style}
+
+% =========================================================================
+% Shared Packages (Safe for both cas-dc and article classes)
+% =========================================================================
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage[version=4]{mhchem}
+\RequirePackage{siunitx}
+\RequirePackage{tabularx}
+\RequirePackage{placeins}
+\RequirePackage{scrextend}
+\RequirePackage{float}
+
+% Enforce Times New Roman (via newtxtext and newtxmath)
+\RequirePackage{newtxtext}
+\renewcommand{\ttdefault}{cmtt}
+\let\openbox\undefined
+\RequirePackage{newtxmath}
+
+% Common Color and Math Shorthands
+\definecolor{navyblue}{rgb}{0.0, 0.0, 0.5}
+\newcommand{\nm}{\,\mathrm{nm}}
+\providecommand{\neff}{n_{\mathrm{eff}}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+
+% Custom Table Column Types
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% =========================================================================
+% Class-Specific Styling (Conditional Configurations)
+% =========================================================================
+\ifx\RCSfile\undefined
+  % -----------------------------------------------------------------------
+  % ARTICLE CLASS (Supporting Information / supporting_information.tex)
+  % -----------------------------------------------------------------------
+  \RequirePackage[margin=2.2cm]{geometry}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[final]{microtype}
+  \RequirePackage{graphicx}
+  \RequirePackage[table]{xcolor}
+  \RequirePackage{booktabs}
+  \RequirePackage{cite}
+  \RequirePackage{enumitem}
+  \RequirePackage{titlesec}
+  \RequirePackage[font={rm},labelfont={rm,bf},skip=6pt]{caption}
+  \RequirePackage[colorlinks]{hyperref}
+  
+  \hypersetup{
+    colorlinks=true,
+    linkcolor=navyblue,
+    urlcolor=navyblue,
+    citecolor=navyblue
+  }
+
+  % Font size specifications for SI:
+  \changefontsizes{9.0pt}
+  \AtBeginDocument{
+    \fontsize{9.0pt}{11.5pt}\selectfont}
+  % Captions: 8pt regular
+  \DeclareCaptionFont{eightpt}{\fontsize{8pt}{10pt}\selectfont}
+  \captionsetup{font=eightpt,labelfont={bf,eightpt}}
+  
+  % Section titles: Section = 12pt bold, Subsection = 10pt bold
+  \titleformat{\section}{\rmfamily\fontsize{12pt}{14pt}\bfseries\raggedright}{\thesection.}{0.5em}{}
+  \titleformat{\subsection}{\rmfamily\fontsize{10pt}{12pt}\bfseries\raggedright}{\thesubsection.}{0.5em}{}
+  \titleformat{\subsubsection}{\rmfamily\fontsize{10pt}{12pt}\bfseries\raggedright}{\thesubsubsection.}{0.5em}{}
+  
+  \titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 1pt minus 1pt}
+  \titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+  \titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+
+  % References (bibliography) font size: 8pt
+  \gdef\bibfont{\fontsize{8pt}{10pt}\selectfont}
+  \AtBeginDocument{
+    \let\oldbibliography\bibliography
+    \renewcommand{\bibliography}[1]{{\bibfont\oldbibliography{#1}}}
+    \let\oldtable\table
+    \let\oldendtable\endtable
+    \renewenvironment{table}[1][htbp]{%
+      \oldtable[#1]%
+      \rmfamily\footnotesize%
+    }{%
+      \oldendtable%
+    }
+    \let\oldtablex\table*
+    \let\oldendtablex\endtable*
+    \renewenvironment{table*}[1][htbp]{%
+      \oldtablex[#1]%
+      \rmfamily\footnotesize%
+    }{%
+      \oldendtablex%
+    }
+  }
+  
+  % Custom compact maketitle for SI (Title: 18pt bold, Authors: 10pt regular, Date: 10pt regular)
+  \makeatletter
+  \renewcommand{\maketitle}{%
+    \begin{center}%
+      {\fontsize{18pt}{22pt}\bfseries\selectfont \@title \par}%
+      \vskip 12pt%
+      {\fontsize{10pt}{12pt}\selectfont \@author \par}%
+      \vskip 6pt%
+      {\fontsize{10pt}{12pt}\selectfont \@date \par}%
+    \end{center}%
+    \par\vskip 12pt%
+  }
+  \makeatother
+
+  % Paragraph spacing
+  \setlength{\parskip}{2.5pt plus 1.0pt minus 0.5pt}
+  \setlength{\parindent}{0pt}
+  \raggedbottom
+
+  % Tighten equation display spacing
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+  \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}
+  \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt}
+
+  \setlist{nosep, leftmargin=*}
+
+\else
+  % -----------------------------------------------------------------------
+  % ELSEVIER CLASS (Main Manuscript / main.tex using cas-dc / cas-sc)
+  % -----------------------------------------------------------------------
+  \changefontsizes{9.0pt}
+  \RequirePackage{expl3}
+  \ExplSyntaxOn
+  \AtBeginDocument{
+    \fontsize{9.0pt}{11.0pt}\selectfont
+    \setlength{\parskip}{1.5pt plus 0.5pt minus 0.5pt}
+    \setlength{\floatsep}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\textfloatsep}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\dblfloatsep}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\dbltextfloatsep}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\intextsep}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\belowdisplayskip}{4.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\abovedisplayshortskip}{2.0pt plus 1.0pt minus 1.0pt}
+    \setlength{\belowdisplayshortskip}{2.0pt plus 1.0pt minus 1.0pt}
+    \gdef\bibfont{\fontsize{8.0pt}{9.5pt}\selectfont}
+    \setlength{\bibsep}{2.0pt plus 0.5pt minus 0.5pt}
+    % Title = 18pt bold
+    \keys_set:nn { stm / title } { mode = title, size = \rmfamily\fontsize{18pt}{22pt}\selectfont, weight = \bfseries }
+    
+    % Authors = 10pt regular
+    \keys_set:nn { stm / ausetup } { size = \rmfamily\fontsize{10pt}{12pt}\selectfont, weight = \mdseries }
+    
+    % Affiliations = 8pt regular
+    \keys_set:nn { stm / affsetup } { size = \rmfamily\fontsize{8pt}{10pt}\selectfont, weight = \mdseries }
+
+    % Redefine table and figure captions to use Times New Roman, 8pt, Regular
+    \cs_set:Npn \__make_tbl_caption:nn #1#2
+    {
+      \l_tbl_align_tl
+      \skip_vertical:N \l_tbl_abovecap_skip 
+      {\parbox{ \dimexpr(\l_tbl_width_dim)}
+        {\rightskip=0pt\rmfamily\fontsize{8pt}{10pt}\selectfont\textbf{\color{black}#1}\par#2\par\vskip4pt }}
+      \skip_vertical:N \l_tbl_belowcap_skip
+    }
+
+    \cs_set:Npn \__make_fig_caption:nn #1#2
+    {
+      \l_fig_align_tl
+      \skip_vertical:N \l_fig_abovecap_skip 
+      \setbox\cascaptionbox=\hbox{%
+         \rmfamily\fontsize{8pt}{10pt}\selectfont\textbf{\color{black}#1:}~#2}
+      \ifdim\the\wd\cascaptionbox<\dim_use:N \l_fig_width_dim\relax
+        \parbox{ \l_fig_width_dim }
+          {\unskip\ignorespaces\hfil\rmfamily\fontsize{8pt}{10pt}\selectfont
+           \textbf{\color{black}#1:}~#2\hfil\par }  
+      \else
+        \parbox{ \l_fig_width_dim }
+          {\rightskip=0pt\unskip\ignorespaces\rmfamily\fontsize{8pt}{10pt}\selectfont
+           \textbf{\color{black}#1:}~#2\par }
+      \fi
+      \skip_vertical:N \l_fig_belowcap_skip
+    }
+
+    % Redefine table environments to use Times New Roman (rmfamily) and base body size
+    \RenewDocumentEnvironment { table } { O{} }
+    {
+      \__reset_tbl:
+      \bool_gset_false:N \g_tbl_full_bool
+      \dim_set:Nn \l_tbl_width_dim { \linewidth }
+      \keys_set:nn { cas / tbl } { #1 }
+      \csxdef{fps@table}{\l_tbl_pos_tl}
+      \csgdef{tblwidth}{\dim_use:N \l_tbl_width_dim}
+      \cs_set_eq:NN \@makecaption \__make_tbl_caption:nn 
+      \@float{table}
+      \l_tbl_align_tl
+      \rmfamily\footnotesize
+    }
+    {
+      \end@float                                                       
+    }
+
+    \RenewDocumentEnvironment { table* } { O{width=\FullWidth} }
+    {
+      \__reset_tbl:
+      \bool_gset_true:N \g_tbl_full_bool
+      \dim_set:Nn \l_tbl_width_dim { \FullWidth }
+      \keys_set:nn { cas / tbl } { #1 }
+      \csxdef{fps@table}{\l_tbl_pos_tl}
+      \csgdef{tblwidth}{\dim_use:N \l_tbl_width_dim}
+      \cs_set_eq:NN \@makecaption \__make_tbl_caption:nn 
+      \@dblfloat{table}
+      \l_tbl_align_tl
+      \rmfamily\footnotesize
+    }
+    {
+      \end@dblfloat                                                       
+    }
+  }
+  
+  \RenewDocumentEnvironment { Abstract } { o }
+    {
+      \group_begin:
+      \IfNoValueTF { #1 } { }
+      { \tex_gdef:D \abstractname { #1 } }
+      \parindent 0pt
+      \box_if_empty:NTF \g_stm_key_box
+      { \leftskip = .35 \textwidth }
+      {
+        \dim_gset:Nn \l_tmpa_dim { \box_ht:N \g_stm_key_box }
+        \dim_gadd:Nn \l_tmpa_dim { \box_dp:N \g_stm_key_box }
+        \leftskip .35\textwidth
+        \hspace*{-.35 \textwidth }
+        \noindent\hbox_to_wd:nn { 0pt } { \box \g_stm_key_box } 
+        \skip_vertical:n { - \l_tmpa_dim } 
+      }
+      \noindent {\rmfamily\fontsize{9.5pt}{11.5pt}\bfseries\selectfont\abstractname} \par
+      \skip_vertical:n { -4pt}
+      \noindent \rule{.65\textwidth}{.2pt}\par \rmfamily\fontsize{8.5pt}{10.5pt}\selectfont
+      \ignorespace \parindent=1.5em 
+    }
+    { \par \group_end: }
+
+  \RenewDocumentEnvironment { keywords } { O{ Keywords } }
+     {
+       \tex_global:D \tex_setbox:D \g_stm_key_box = \vtop \bgroup
+       \hsize=.25 \textwidth
+       \cs_set:Npn \sep: { \par }
+       \cs_set_eq:NN \sep \sep:
+       \parindent 0pt
+       \raggedright
+       {\rmfamily\fontsize{9.5pt}{11.5pt}\bfseries\selectfont ARTICLE~INFO} \par \skip_vertical:n { -3pt }
+       \rule{.25 \textwidth}{.2pt}\par\footnotesize
+       \noindent \textit { \rmfamily\fontsize{8.5pt}{10.5pt}\selectfont #1 }:  \par
+       \rmfamily\fontsize{8.5pt}{10.5pt}\selectfont
+     }
+     { \egroup }
+
+  \ExplSyntaxOff
+
+  \AtBeginDocument{
+    % Section headings: Section = 12pt bold, Subsection = 10pt bold, Sub-subsection = 10pt bold
+    \gdef\sectionfont{\rmfamily\fontsize{12pt}{14pt}\bfseries\selectfont}
+    \gdef\ssectionfont{\rmfamily\fontsize{10pt}{12pt}\bfseries\selectfont}
+    \gdef\sssectionfont{\rmfamily\fontsize{10pt}{12pt}\bfseries\selectfont}
+  }
+  
+  % References font size: 7.2pt
+  \gdef\bibfont{\fontsize{7.2pt}{8.2pt}\selectfont}
+  \setlength{\bibsep}{0.0pt}
+  \let\oldbibliography\bibliography
+  \renewcommand{\bibliography}[1]{{\bibfont\oldbibliography{#1}}}
+
+\fi
+
+% =========================================================================
+% Shared Float and Page Formatting
+% =========================================================================
+% Float spacing parameters to reduce layout gaps
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 4pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 4pt}
+
+% Float placement control — prevent float-only pages
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+
+\tolerance=1500
+\hbadness=1500
+\emergencystretch=1.5em
+
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\newcommand{\backmatterformat}{%
+  \titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{3pt plus 1pt minus 1pt}%
+  \titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt minus 0.5pt}%
+}
+
+\AtBeginDocument{\renewcommand{\hbar}{\hslash}}
+
+\endinput

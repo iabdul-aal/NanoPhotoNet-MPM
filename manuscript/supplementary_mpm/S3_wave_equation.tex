@@ -1,0 +1,49 @@
+\subsection{First-Principles Wave Equation Derivation from Maxwell's Equations}
+\label{supp:wave_equation}
+
+To rigorously model electromagnetic modes in anisotropic, sub-micrometre monoclinic \ce{NbOCl2} ridge waveguides, we begin with the source-free, time-harmonic Maxwell equations in a linear, non-magnetic medium ($\mu_r = 1.0$, which is physically exact at optical frequencies where magnetic response is negligible):
+\begin{align}
+  \nabla \times \mathbf{E} &= i \omega \mu_0 \mathbf{H}, \label{eq:supp_maxwell_faraday} \\
+  \nabla \times \mathbf{H} &= -i \omega \varepsilon_0 \boldsymbol{\varepsilon}_r \cdot \mathbf{E}, \label{eq:supp_maxwell_ampere}
+\end{align}
+where $\mathbf{E}$ and $\mathbf{H}$ are the electric and magnetic fields, respectively, $\omega$ is the angular frequency, $\varepsilon_0$ is the vacuum permittivity, $\mu_0$ is the vacuum permeability, and $\boldsymbol{\varepsilon}_r$ is the rotated dielectric tensor. Taking the curl of both sides of Faraday's law (\ref{eq:supp_maxwell_faraday}) and substituting Ampère's law (\ref{eq:supp_maxwell_ampere}) yields the full-vectorial wave equation:
+\begin{equation}
+  \nabla \times \left( \nabla \times \mathbf{E} \right) - k_0^2 \boldsymbol{\varepsilon}_r \cdot \mathbf{E} = 0,
+  \label{eq:supp_wave_equation_vector}
+\end{equation}
+where $k_0 = \omega/c = \omega\sqrt{\varepsilon_0\mu_0}$ is the free-space wavenumber.
+
+We assume that the waveguide is translationally invariant along the propagation axis $z$. The electric field is written in the ansatz form:
+\begin{equation}
+  \mathbf{E}(x, y, z) = \mathbf{E}_0(x, y) e^{i \beta z} = \left[ E_x(x,y)\hat{x} + E_y(x,y)\hat{y} + E_z(x,y)\hat{z} \right] e^{i \beta z},
+  \label{eq:supp_field_ansatz}
+\end{equation}
+where $\beta$ is the propagation constant of the guided mode. Under this ansatz, the spatial derivative operator along the propagation axis is represented analytically as $\frac{\partial}{\partial z} \to i\beta$.
+
+To obtain the exact wave equations solved by the model, we first evaluate the first curl $\mathbf{F} = \nabla \times \mathbf{E}$ under the translationally invariant longitudinal derivative mapping:
+\begin{align}
+  \mathbf{F} &= \begin{vmatrix}
+    \hat{x} & \hat{y} & \hat{z} \\
+    \partial_x & \partial_y & i\beta \\
+    E_x & E_y & E_z
+  \end{vmatrix} e^{i\beta z} \nonumber \\
+  &= \left[ \left( \frac{\partial E_z}{\partial y} - i\beta E_y \right) \hat{x} + \left( i\beta E_x - \frac{\partial E_z}{\partial x} \right) \hat{y} + \left( \frac{\partial E_y}{\partial x} - \frac{\partial E_x}{\partial y} \right) \hat{z} \right] e^{i\beta z}.
+\end{align}
+Applying the second curl operator $\nabla \times \mathbf{F} = \nabla \times (\nabla \times \mathbf{E})$ and substituting it into the vectorial wave equation \eqref{eq:supp_wave_equation_vector} component-by-component, we obtain the exact full-vectorial Maxwell curl-curl component equations:
+\begin{align}
+  \frac{\partial^2 E_y}{\partial x \partial y} - \frac{\partial^2 E_x}{\partial y^2} + i\beta \frac{\partial E_z}{\partial x} + \beta^2 E_x - k_0^2 \left( \varepsilon_{xx} E_x + \varepsilon_{xy} E_y + \varepsilon_{xz} E_z \right) &= 0, \label{eq:supp_helm_x} \\
+  \frac{\partial^2 E_x}{\partial x \partial y} - \frac{\partial^2 E_y}{\partial x^2} + i\beta \frac{\partial E_z}{\partial y} + \beta^2 E_y - k_0^2 \left( \varepsilon_{yx} E_x + \varepsilon_{yy} E_y + \varepsilon_{yz} E_z \right) &= 0, \label{eq:supp_helm_y} \\
+  -\frac{\partial^2 E_z}{\partial x^2} - \frac{\partial^2 E_z}{\partial y^2} + i\beta \left( \frac{\partial E_x}{\partial x} + \frac{\partial E_y}{\partial y} \right) - k_0^2 \left( \varepsilon_{zx} E_x + \varepsilon_{zy} E_y + \varepsilon_{zz} E_z \right) &= 0. \label{eq:supp_helm_z}
+\end{align}
+These coupled equations govern the hybrid, full-vectorial nature of the waveguide modes. The presence of the off-diagonal permittivity element $\varepsilon_{xy} \neq 0$ directly couples the $x$- and $y$-polarizations, rendering scalar wave approximations physically invalid and mathematically inconsistent for strongly anisotropic structures like \ce{NbOCl2}. To evaluate these tensor elements $\varepsilon_{ij}$ under arbitrary crystal orientation, we next derive the rotated dielectric tensor from first principles.
+
+The physics-informed neural network (PINN) models these equations as differential residuals. The residual loss $\mathcal{L}_{\mathrm{PDE}}$ is defined as the mean-squared error of these Helmholtz residuals evaluated at collocation points:
+\begin{equation}
+  \mathcal{L}_{\mathrm{PDE}} = \mathcal{L}_{\mathrm{Helm}} + \mathcal{L}_{\mathrm{prop}},
+\end{equation}
+where the Helmholtz component is given by:
+\begin{equation}
+  \mathcal{L}_{\mathrm{Helm}} = \frac{1}{N_c} \sum_{j=1}^{N_c} \left( |R_x(x_j,y_j)|^2 + |R_y(x_j,y_j)|^2 + |R_z(x_j,y_j)|^2 \right),
+\end{equation}
+and $R_x, R_y, R_z$ represent the left-hand sides of Eqs.~\eqref{eq:supp_helm_x}--\eqref{eq:supp_helm_z}.
+

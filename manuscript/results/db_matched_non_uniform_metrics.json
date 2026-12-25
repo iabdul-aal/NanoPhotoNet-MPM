@@ -1,0 +1,26 @@
+{
+  "uniform": {
+    "final_yield": 4.7050975375920117e+20,
+    "purity": 0.007910265135678213,
+    "schmidt_number": 126.41801290447664,
+    "yield_ratio_to_uniform": 1.0
+  },
+  "matched_non_uniform": {
+    "final_yield": 4.5413346643451616e+20,
+    "purity": 0.006843917809421053,
+    "schmidt_number": 146.1151387036591,
+    "yield_ratio_to_uniform": 0.9651945848224305
+  },
+  "unmatched_taper_x": {
+    "final_yield": 4.343219692552552e+19,
+    "purity": 0.03658485372727683,
+    "schmidt_number": 27.33371595399937,
+    "yield_ratio_to_uniform": 0.09230881310858727
+  },
+  "unmatched_taper_y": {
+    "final_yield": 9.494962847546116e+19,
+    "purity": 0.018571832964698227,
+    "schmidt_number": 53.84498137048848,
+    "yield_ratio_to_uniform": 0.20180161562400842
+  }
+}

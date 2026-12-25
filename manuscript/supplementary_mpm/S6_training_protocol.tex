@@ -1,0 +1,97 @@
+\subsection{Training Protocol, Loss Functions, and Differentiable Optimization}
+\label{supp:training_protocol}
+
+The neural surrogate is trained with a staged schedule under the unified
+NanoPhotoNet--MPM model. The first stage trains the transverse
+EigenmodeDeepONet against audited FDE mode profiles and effective indices. The second
+stage keeps the transverse solver fixed and trains the CWE-PINN propagator on paired
+pump--signal geometries. This separation prevents the longitudinal residual from
+overriding the transverse mode-shape fit.
+
+\begin{align}
+  \mathcal{L}_{\text{Stage 1}} &=
+  100\mathcal{L}_{n_{\mathrm{eff}}}
+  +20\mathcal{L}_{\mathrm{wfield}}
+  +5\mathcal{L}_{\mathrm{overlap}}
+  +0.1\mathcal{L}_{\mathrm{BC}}
+  +0.01\mathcal{L}_{\mathrm{Helm}},
+  \label{eq:supp_loss_stage1} \\
+  \mathcal{L}_{\text{Stage 2}} &=
+  \mathcal{L}_{\mathrm{RK4}}
+  +0.2\mathcal{L}_{\mathrm{CWE}}
+  +10\mathcal{L}_{\mathrm{IC}}.
+  \label{eq:supp_loss_stage2}
+\end{align}
+
+In the reported training run, each stage is trained for 100 epochs. Longer
+continuation runs can be used when extending the active-learning dataset.
+
+For the multi-parameter geometry optimization, the trained neural surrogate evaluates
+candidate waveguide parameters $(w,h)$. The implemented scalar fitness is:
+\begin{equation}
+  \mathcal{F}_{\mathrm{op}}(w,h)
+  = \frac{|\Delta\hat{\beta}|}{10^6} - 0.10\hat{K} - 0.05\hat{P}_{s}(L),
+\end{equation}
+where $\Delta\hat{\beta}$ is the surrogate phase mismatch, $\hat{K}$ is the
+overlap-derived coupling score, and $\hat{P}_{s}(L)$ is the predicted signal power
+after propagation.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Hyperparameter configurations for the training and geometry optimization loop.}}
+\label{tab:supp_hyperparameters}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\rowcolor{navyblue!10}
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+Optimizer & AdamW \\
+\rowcolor{gray!5}
+Initial Base Learning Rate ($\text{LR}_{\text{base}}$) & $5 \times 10^{-4}$ \\
+Minimum Learning Rate ($\text{LR}_{\text{min}}$) & $1 \times 10^{-6}$ \\
+\rowcolor{gray!5}
+Learning Rate Schedule & Cosine annealing per stage \\
+Epochs in reported run & 100 per stage \\
+\rowcolor{gray!5}
+Weight Decay & $1 \times 10^{-4}$ \\
+Batch Size & 8 (with gradient accumulation steps 2) \\
+\rowcolor{gray!5}
+Gradient Clipping Norm & 1.0 \\
+CWE Collocation Points & 6 per paired geometry \\
+\rowcolor{gray!5}
+Effective-index target weight & 100 \\
+Weighted field target weight & 20 \\
+\rowcolor{gray!5}
+Modal-overlap weight & 5 \\
+Boundary and normalization weight & 0.1 \\
+\rowcolor{gray!5}
+Helmholtz residual weight & 0.01 \\
+RK4 reference trajectory weight & 1.0 \\
+\rowcolor{gray!5}
+CWE residual weight & 0.2 \\
+Hard-IC monitor weight & 10 \\
+\rowcolor{gray!5}
+GA phase-matching term & $|\Delta\beta|/10^6$ \\
+GA overlap reward & $-0.10 K$ \\
+\rowcolor{gray!5}
+GA signal-power reward & $-0.05P_s(L)$ \\
+GA population / generations & 30 candidates / 20 generations \\
+\rowcolor{gray!5}
+GA mutation & Probability 0.20, Gaussian width/height perturbation $\sigma=35\,\mathrm{nm}$ \\
+GA elitism & Top 15\% retained per generation, minimum 2 candidates \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For a stage with $T_{\text{max}}$ epochs, the learning rate is governed by:
+\begin{equation}
+  \text{LR}(t) =
+    \text{LR}_{\text{min}} + \frac{1}{2}\left(\text{LR}_{\text{base}} - \text{LR}_{\text{min}}\right)
+    \left[1 + \cos\left(\frac{\pi t}{T_{\text{max}}}\right)\right].
+  \label{eq:supp_lr_cosine}
+\end{equation}
+Model states are retained for each component module so that the numerical audit can
+be repeated from the same trained parameters.
