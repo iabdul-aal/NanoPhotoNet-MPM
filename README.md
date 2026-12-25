@@ -15,4 +15,4 @@ Physics-informed neural surrogate framework (`EigenmodeDeepONet` + `CWE-PINN`) f
   - `02_Source/`: LaTeX source (`main.tex`, `supporting_information.tex`), `references.bib`, styles, sections
   - `03_Assets/`: figures, thumbnails, TOC graphic
   - `04_Bibliography_and_Audits/`: EndNote library (gitignored), RIS files, metric JSONs, audit reports
-- `data/`, `checkpoints/`: local datasets & trained weights (gitignored; hosted on HuggingFace)
+- `data/`, `checkpoints/`: local datasets and trained weights (gitignored; hosted on HuggingFace)
