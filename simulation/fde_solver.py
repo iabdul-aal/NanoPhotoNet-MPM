@@ -5,7 +5,7 @@ from typing import Any
 import numpy as np
 import scipy.io
 from simulation.fde_builder import try_setanalysis
-from src.data_layout import canonical_profile_relpath
+from validation.mpm_audits._compat import canonical_profile_relpath
 LOGGER = logging.getLogger(__name__)
 MAX_SOLVE_ATTEMPTS = 3
 FDE_SOLVER_NAME = 'FDE'

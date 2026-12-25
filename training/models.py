@@ -20,7 +20,10 @@ import torch
 
 import torch.nn as nn
 
-from physics import PhysicsConversionBlock
+try:
+    from .physics import PhysicsConversionBlock
+except ImportError:
+    from physics import PhysicsConversionBlock
 
 
 

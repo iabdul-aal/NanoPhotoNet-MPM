@@ -4,7 +4,7 @@ import sys
 from pypdf import PdfReader
 
 def update_style_file(leading, parskip):
-    path = 'manuscript/styles/general-style.sty'
+    path = 'manuscript/02_Source/styles/general-style.sty'
     with open(path, 'r', encoding='utf-8') as f:
         content = f.read()
 
@@ -28,14 +28,14 @@ def compile_pdf():
     # Run compile.ps1 in manuscript directory
     p = subprocess.run(
         ['powershell', '.\\compile.ps1', '-Main'],
-        cwd='manuscript',
+        cwd='manuscript/02_Source',
         capture_output=True,
         text=True
     )
     return p.returncode == 0
 
 def check_pdf():
-    pdf_path = 'manuscript/main.pdf'
+    pdf_path = 'manuscript/02_Source/main.pdf'
     try:
         reader = PdfReader(pdf_path)
         pages = len(reader.pages)

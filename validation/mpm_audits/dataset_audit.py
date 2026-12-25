@@ -4,8 +4,7 @@ import warnings
 from pathlib import Path
 from typing import Any
 import numpy as np
-from src.data_layout import assign_mode_labels, get_paths, resolve_profile_path, _parse_profile_name
-from src.dataset import load_mat
+from validation.mpm_audits._compat import _parse_profile_name, assign_mode_labels, get_paths, load_mat, resolve_profile_path
 _N_SUBSTRATE_DEFAULT = 1.4657
 
 def audit_dataset(data_dir: str | Path, *, num_modes: int=6, te_threshold: float=0.5, n_substrate: float=_N_SUBSTRATE_DEFAULT, check_field_arrays: bool = False) -> dict[str, Any]:

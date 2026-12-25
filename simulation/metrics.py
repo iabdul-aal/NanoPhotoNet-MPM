@@ -7,8 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from simulation.waveguide_config import PhaseMatchingConfig, gvd_coefficient
-from src.data_layout import resolve_profile_path
-from src.dataset import WaveguideDataset, load_mat
+from validation.mpm_audits._compat import WaveguideDataset, load_mat, resolve_profile_path
 C = 299792458.0
 EPS0 = 8.8541878128e-12
 HBAR = 1.054571817e-34

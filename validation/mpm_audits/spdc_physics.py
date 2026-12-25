@@ -5,8 +5,7 @@ from typing import Any
 import h5py
 import numpy as np
 import scipy.io
-from src.constants import C0
-from src.data_layout import canonical_profile_relpath
+from validation.mpm_audits._compat import C0, canonical_profile_relpath
 
 def cm_per_gw_to_m_per_w(value_cm_per_gw: float) -> float:
     return float(value_cm_per_gw) * 1e-11
