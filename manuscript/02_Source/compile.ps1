@@ -30,8 +30,12 @@ if ($Clean) {
 Write-Host "Starting LaTeX compilation workflow..." -ForegroundColor Cyan
 $Stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
+$FinalsDir = Join-Path (Split-Path -Parent $ScriptDir) "01_Finals"
+$BibDir = Join-Path (Split-Path -Parent $ScriptDir) "04_Bibliography_and_Audits"
+if (-not (Test-Path $FinalsDir)) { New-Item -ItemType Directory -Path $FinalsDir -Force | Out-Null }
+
 $env:TEXINPUTS = ".;$ScriptDir//;"
-$env:BIBINPUTS = ".;$ScriptDir//;"
+$env:BIBINPUTS = ".;$ScriptDir//;$BibDir//;"
 
 Push-Location $ScriptDir
 
@@ -62,7 +66,8 @@ function Compile-Main {
     Invoke-CheckedCommand -Program "pdflatex" -Arguments @("-interaction=nonstopmode", "main.tex") -AllowFailure
 
     if (Test-Path "main.pdf") {
-        Write-Host "Compilation successful: main.pdf generated." -ForegroundColor Green
+        Move-Item -Path "main.pdf" -Destination (Join-Path $FinalsDir "main.pdf") -Force
+        Write-Host "Compilation successful: published to ..\01_Finals\main.pdf" -ForegroundColor Green
     } else {
         throw "Compilation completed but main.pdf was not found."
     }
@@ -82,7 +87,8 @@ function Compile-Supplementary {
     Invoke-CheckedCommand -Program "pdflatex" -Arguments @("-interaction=nonstopmode", "supporting_information.tex") -AllowFailure
 
     if (Test-Path "supporting_information.pdf") {
-        Write-Host "Compilation successful: supporting_information.pdf generated." -ForegroundColor Green
+        Move-Item -Path "supporting_information.pdf" -Destination (Join-Path $FinalsDir "supporting_information.pdf") -Force
+        Write-Host "Compilation successful: published to ..\01_Finals\supporting_information.pdf" -ForegroundColor Green
     } else {
         throw "Compilation completed but supporting_information.pdf was not found."
     }

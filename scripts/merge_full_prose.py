@@ -353,7 +353,7 @@ for idx, p in enumerate(paragraphs):
         output_lines.append(tbl_comparison)
         output_lines.append("")
 
-dest_path = 'manuscript/sections/results_and_discussion.tex'
+dest_path = 'manuscript/02_Source/sections/results_and_discussion.tex'
 with open(dest_path, 'w', encoding='utf-8') as out:
     out.write("\n".join(output_lines))
 
