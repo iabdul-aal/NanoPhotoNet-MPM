@@ -8,7 +8,7 @@ def clean_paragraph(p):
         return None
         
     # Filter out captions (which have special markers like ^*^, ~s~, or start with specific words)
-    if '^*^' in p or '^\*^' in p or '~s~' in p:
+    if '^*^' in p or r'^\*^' in p or '~s~' in p:
         return None
     if 'intensity envelopes' in p or 'absolute error' in p:
         if len(p) < 600:

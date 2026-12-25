@@ -582,7 +582,7 @@ def convert_math_in_captions(text):
     return text
 
 def normalize_equations_for_pandoc(text):
-    """
+    r"""
     Convert align / aligned / gather / multline / flalign / alignat environments
     so Pandoc never sees raw & alignment markers:
     
